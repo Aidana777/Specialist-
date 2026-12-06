@@ -135,6 +135,7 @@ export interface PortfolioLocaleContent {
   };
   about: {
     title: string;
+    photoAlt: string;
     paragraphs: string[];
     highlightsTitle: string;
     highlights: { label: string; value: string }[];
@@ -230,6 +231,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
     },
     about: {
       title: 'Обо мне',
+      photoAlt: 'Айдана Ниязалиева — AI-специалист и Front-end разработчик',
       paragraphs: [
         'Меня зовут Айдана Ниязалиева. Я AI-специалист и Front-end разработчик. Мне интересно находить практическое применение новым технологиям: анализировать информацию, работать с искусственным интеллектом, создавать визуальный контент и разрабатывать удобные веб-интерфейсы.',
         'У меня есть опыт работы с веб-технологиями, цифровыми инструментами, внутренними IT-системами и организационными задачами. Я постоянно учусь, осваиваю новые инструменты и стараюсь применять знания на практике.',
@@ -418,19 +420,19 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           contribution:
             'Сценарий showreel-ролика на 25–30 секунд, подбор и режиссура 12 детализированных сцен, многослойная анимация титров и синхронизация единой озвучки.',
           tools: ['Google Flow'],
-          imageSrc: '/src/assets/images/reel_scene_intro_hero_1796450899821.jpg',
-          imageAlt: 'Кинематографическая студия AI и Front-end разработки с объёмным светом',
+          imageSrc: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+          imageAlt: 'Айдана Ниязалиева — AI Specialist и Front-end Developer, видео-визитка',
           videoScenes: [
-            '/src/assets/images/reel_scene_intro_hero_1796450899821.jpg',
-            '/src/assets/images/photo_video_scene_human_ai_1796448368274.jpg',
+            '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+            '/src/assets/images/video_frame_creative_desk_1796449033338.jpg',
             '/src/assets/images/reel_scene_research_data_1796450898867.jpg',
-            '/src/assets/images/photo_ai_research_lab_1796448366731.jpg',
+            '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
             '/src/assets/images/reel_scene_doc_audit_1796450900173.jpg',
-            '/src/assets/images/video_frame_audit_review_1796449033350.jpg',
+            '/src/assets/images/photo_doc_audit_real_1796448366034.jpg',
             '/src/assets/images/reel_scene_ai_brain_1796450899855.jpg',
-            '/src/assets/images/video_frame_ai_nodes_1796449032822.jpg',
+            '/src/assets/images/course_ai_skills_cover_1796449527157.jpg',
             '/src/assets/images/reel_scene_frontend_motion_1796450901652.jpg',
-            '/src/assets/images/video_frame_coding_closeup_1796449032287.jpg',
+            '/src/assets/images/photo_frontend_workspace_1796448367491.jpg',
             '/src/assets/images/reel_scene_global_finale_1796450900673.jpg',
             '/src/assets/images/video_frame_korea_stage_1796449032927.jpg',
           ],
@@ -576,8 +578,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           contribution:
             'Формирование критериев оценки, перекрёстная проверка фактов по первоисточникам и оформление итоговой матрицы выбора.',
           tools: ['Deep Research', 'Fact-Checking', 'Аналитические отчёты'],
-          imageSrc: '/src/assets/images/photo_ai_research_lab_1796448366731.jpg',
-          imageAlt: 'Аналитик за двумя мониторами с таблицами и структурными схемами',
+          imageSrc: '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
+          imageAlt: 'Аналитический отчёт и сравнительная матрица конкурентов на планшете',
           specTabs: [
             {
               id: 'scope',
@@ -959,6 +961,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
     },
     about: {
       title: 'About Me',
+      photoAlt: 'Aidana Niyazalieva — AI Specialist and Front-end Developer',
       paragraphs: [
         'My name is Aidana Niyazalieva. I am an AI Specialist and Front-end Developer. I enjoy finding practical ways to apply emerging technologies: analyzing information, working with artificial intelligence, creating visual content, and developing responsive web interfaces.',
         'I have hands-on experience with web technologies, digital tools, internal IT systems, and organizational workflows. I continuously learn, master new instruments, and apply my knowledge to real-world tasks.',
@@ -1147,19 +1150,19 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           contribution:
             '25–30s showreel script pacing, 12 detailed keyframe direction, layered kinetic canvas graphics, and single-track voiceover synchronization.',
           tools: ['Google Flow'],
-          imageSrc: '/src/assets/images/reel_scene_intro_hero_1796450899821.jpg',
-          imageAlt: 'Cinematic twilight AI and front-end creative studio workstation',
+          imageSrc: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+          imageAlt: 'Aidana Niyazalieva — AI Specialist & Front-end Developer showreel',
           videoScenes: [
-            '/src/assets/images/reel_scene_intro_hero_1796450899821.jpg',
-            '/src/assets/images/photo_video_scene_human_ai_1796448368274.jpg',
+            '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+            '/src/assets/images/video_frame_creative_desk_1796449033338.jpg',
             '/src/assets/images/reel_scene_research_data_1796450898867.jpg',
-            '/src/assets/images/photo_ai_research_lab_1796448366731.jpg',
+            '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
             '/src/assets/images/reel_scene_doc_audit_1796450900173.jpg',
-            '/src/assets/images/video_frame_audit_review_1796449033350.jpg',
+            '/src/assets/images/photo_doc_audit_real_1796448366034.jpg',
             '/src/assets/images/reel_scene_ai_brain_1796450899855.jpg',
-            '/src/assets/images/video_frame_ai_nodes_1796449032822.jpg',
+            '/src/assets/images/course_ai_skills_cover_1796449527157.jpg',
             '/src/assets/images/reel_scene_frontend_motion_1796450901652.jpg',
-            '/src/assets/images/video_frame_coding_closeup_1796449032287.jpg',
+            '/src/assets/images/photo_frontend_workspace_1796448367491.jpg',
             '/src/assets/images/reel_scene_global_finale_1796450900673.jpg',
             '/src/assets/images/video_frame_korea_stage_1796449032927.jpg',
           ],
@@ -1305,8 +1308,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           contribution:
             'Evaluation criteria design, cross-checking primary documentation, and executive decision formatting.',
           tools: ['Deep Research', 'Fact-Checking', 'Executive Briefs'],
-          imageSrc: '/src/assets/images/photo_ai_research_lab_1796448366731.jpg',
-          imageAlt: 'Research specialist analyzing data matrices across dual monitors',
+          imageSrc: '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
+          imageAlt: 'Analytical brief and competitor comparison matrix on tablet',
           specTabs: [
             {
               id: 'scope',

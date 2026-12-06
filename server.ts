@@ -248,9 +248,44 @@ async function startServer() {
         modeParam === 'reel'
           ? await generateReelWav(langParam)
           : await generateChapterWav(langParam, chapterParam);
+      const totalLength = wavBuffer.length;
+      const rangeHeader = req.headers.range;
+
       res.setHeader('Content-Type', 'audio/wav');
-      res.setHeader('Content-Length', String(wavBuffer.length));
+      res.setHeader('Accept-Ranges', 'bytes');
       res.setHeader('Cache-Control', 'public, max-age=86400');
+
+      if (rangeHeader) {
+        const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+        if (!match) {
+          res.status(416).setHeader('Content-Range', `bytes */${totalLength}`).end();
+          return;
+        }
+        const start = match[1] ? Number.parseInt(match[1], 10) : 0;
+        const end = match[2]
+          ? Math.min(Number.parseInt(match[2], 10), totalLength - 1)
+          : totalLength - 1;
+
+        if (
+          Number.isNaN(start) ||
+          Number.isNaN(end) ||
+          start < 0 ||
+          start >= totalLength ||
+          start > end
+        ) {
+          res.status(416).setHeader('Content-Range', `bytes */${totalLength}`).end();
+          return;
+        }
+
+        const chunk = wavBuffer.subarray(start, end + 1);
+        res.status(206);
+        res.setHeader('Content-Range', `bytes ${start}-${end}/${totalLength}`);
+        res.setHeader('Content-Length', String(chunk.length));
+        res.send(chunk);
+        return;
+      }
+
+      res.setHeader('Content-Length', String(totalLength));
       res.send(wavBuffer);
     } catch (err) {
       const message =
@@ -282,6 +317,10 @@ async function startServer() {
 
   app.listen(port, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${port}`);
+    if (process.env.GEMINI_API_KEY) {
+      void generateReelWav('ru').catch(() => undefined);
+      void generateReelWav('en').catch(() => undefined);
+    }
   });
 }
 

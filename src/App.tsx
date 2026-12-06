@@ -28,6 +28,10 @@ import { ThreeHeroScene } from './components/ThreeHeroScene';
 import { ProjectVisual } from './components/ProjectVisual';
 import { ProjectModal } from './components/ProjectModal';
 import { AiCreativeMotionStrip } from './components/AiCreativeMotionStrip';
+import {
+  preloadReelAudio,
+  unlockAudioOnGestureSync,
+} from './utils/reelAudio';
 
 const SECTION_IDS = [
   'hero',
@@ -77,6 +81,7 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(
     null,
   );
+  const [portraitFailed, setPortraitFailed] = useState(false);
 
   const content = PORTFOLIO_CONTENT[language];
 
@@ -116,10 +121,21 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    preloadReelAudio(language);
+  }, [language]);
+
+  const openProjectWithGesture = (project: PortfolioProject) => {
+    if (project.videoScenes && project.videoScenes.length > 0) {
+      unlockAudioOnGestureSync();
+    }
+    setSelectedProject(project);
+  };
+
   const handleOpenProjectById = (projectId: ProjectId) => {
     const found = content.portfolio.projects.find((p) => p.id === projectId);
     if (found) {
-      setSelectedProject(found);
+      openProjectWithGesture(found);
     }
   };
 
@@ -259,20 +275,46 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5 rounded-2xl bg-[#182338] border border-[#29344A] p-6 sm:p-7">
-                <h3 className="text-sm font-semibold text-[#54D6E8] tracking-wide">
-                  {content.about.highlightsTitle}
-                </h3>
-                <dl className="mt-4 divide-y divide-[#29344A]">
-                  {content.about.highlights.map((row) => (
-                    <div key={row.label} className="py-3.5 first:pt-0 last:pb-0">
-                      <dt className="text-xs text-[#AAB5C8]">{row.label}</dt>
-                      <dd className="mt-1 text-sm font-medium text-[#F5F7FC]">
-                        {row.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+              <div className="lg:col-span-5 rounded-2xl bg-[#182338] border border-[#29344A] p-5 sm:p-6">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                  <div className="sm:col-span-5 mx-auto sm:mx-0 w-full max-w-[220px] sm:max-w-none aspect-[3/4] rounded-xl overflow-hidden border border-[#29344A] bg-[#0B1020]">
+                    {portraitFailed ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#182338] to-[#0B1020]">
+                        <span className="font-display text-lg font-semibold text-[#54D6E8]">
+                          AN
+                        </span>
+                        <span className="mt-1 text-xs text-[#AAB5C8]">
+                          {content.hero.name}
+                        </span>
+                      </div>
+                    ) : (
+                      <img
+                        src="/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg"
+                        alt={content.about.photoAlt}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={() => setPortraitFailed(true)}
+                        className="w-full h-full object-cover object-[50%_14%]"
+                      />
+                    )}
+                  </div>
+
+                  <div className="sm:col-span-7 min-w-0">
+                    <h3 className="text-sm font-semibold text-[#54D6E8] tracking-wide">
+                      {content.about.highlightsTitle}
+                    </h3>
+                    <dl className="mt-3.5 divide-y divide-[#29344A]">
+                      {content.about.highlights.map((row) => (
+                        <div key={row.label} className="py-3 first:pt-0 last:pb-0">
+                          <dt className="text-xs text-[#AAB5C8]">{row.label}</dt>
+                          <dd className="mt-1 text-sm font-medium text-[#F5F7FC]">
+                            {row.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -502,7 +544,7 @@ export default function App() {
                           <div className="flex items-center gap-2 shrink-0">
                             <button
                               type="button"
-                              onClick={() => setSelectedProject(project)}
+                              onClick={() => openProjectWithGesture(project)}
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121A2B] border border-[#29344A] text-xs font-medium text-[#AAB5C8] hover:border-[#54D6E8] hover:text-[#F5F7FC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                             >
                               <span>{content.portfolio.viewDetailsLabel}</span>
@@ -523,7 +565,7 @@ export default function App() {
                     ) : (
                       <button
                         type="button"
-                        onClick={() => setSelectedProject(project)}
+                        onClick={() => openProjectWithGesture(project)}
                         className="w-full h-full p-5 sm:p-6 flex flex-col justify-between text-left cursor-pointer rounded-2xl"
                       >
                         {cardBody}

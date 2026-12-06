@@ -14,6 +14,13 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { Language } from '../data/portfolioData';
+import {
+  getActiveReelAudioTime,
+  getCachedReelDuration,
+  pauseReelAudio,
+  playReelAudio,
+  stopAndResetReelAudio,
+} from '../utils/reelAudio';
 
 interface EducationalVideoPlayerProps {
   scenes: string[];
@@ -186,6 +193,7 @@ export function EducationalVideoPlayer({
   const [totalDuration, setTotalDuration] = useState(DEFAULT_REEL_DURATION);
   const [activeBeatIdx, setActiveBeatIdx] = useState(0);
   const [voiceLoading, setVoiceLoading] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
   const timelineRef = useRef(0);
@@ -194,143 +202,74 @@ export function EducationalVideoPlayer({
   const playingRef = useRef(true);
   const voiceEnabledRef = useRef(true);
   const audioReadyRef = useRef(false);
+  const languageRef = useRef<Language>(language);
+  const prevLanguageRef = useRef<Language>(language);
 
-  const audioElRef = useRef<HTMLAudioElement | null>(null);
-  const urlCacheRef = useRef<Map<Language, string>>(new Map());
-  const inFlightRef = useRef<Map<Language, Promise<string>>>(new Map());
-  const abortSetRef = useRef<Set<AbortController>>(new Set());
-  const playTokenRef = useRef(0);
+  languageRef.current = language;
 
-  const fetchReelUrl = useCallback(async (lang: Language): Promise<string> => {
-    const cached = urlCacheRef.current.get(lang);
-    if (cached) return cached;
+  const triggerAudioPlay = useCallback(
+    (lang: Language, seekSeconds: number) => {
+      if (!voiceEnabledRef.current || !playingRef.current) return;
 
-    const existing = inFlightRef.current.get(lang);
-    if (existing) return existing;
-
-    const controller = new AbortController();
-    abortSetRef.current.add(controller);
-
-    const promise = (async () => {
-      const res = await fetch(
-        `/api/voiceover?lang=${encodeURIComponent(lang)}&mode=reel`,
-        { signal: controller.signal },
-      );
-      if (!res.ok) {
-        let msg = `HTTP ${res.status}`;
-        try {
-          const data = (await res.json()) as { error?: string };
-          if (data.error) msg = data.error;
-        } catch {
-          // Keep status text
-        }
-        throw new Error(msg);
-      }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      urlCacheRef.current.set(lang, url);
-      return url;
-    })();
-
-    inFlightRef.current.set(lang, promise);
-    try {
-      return await promise;
-    } finally {
-      inFlightRef.current.delete(lang);
-      abortSetRef.current.delete(controller);
-    }
-  }, []);
-
-  const stopAudio = useCallback(() => {
-    playTokenRef.current += 1;
-    audioReadyRef.current = false;
-    const audio = audioElRef.current;
-    if (audio) {
-      audio.pause();
-    }
-  }, []);
-
-  const startOrResumeReelAudio = useCallback(
-    async (lang: Language, seekSeconds?: number) => {
-      const token = ++playTokenRef.current;
-      if (!voiceEnabledRef.current || !playingRef.current) {
-        return;
-      }
-
-      setVoiceLoading(true);
       setVoiceError(null);
-
-      try {
-        const url = await fetchReelUrl(lang);
-        if (
-          token !== playTokenRef.current ||
-          !voiceEnabledRef.current ||
-          !playingRef.current
-        ) {
-          return;
-        }
-
-        if (!audioElRef.current) {
-          audioElRef.current = new Audio();
-        }
-        const audio = audioElRef.current;
-        if (audio.src !== url) {
-          audio.src = url;
-        }
-
-        audio.onloadedmetadata = () => {
-          if (
-            token === playTokenRef.current &&
-            Number.isFinite(audio.duration) &&
-            audio.duration > 5
-          ) {
-            durationRef.current = audio.duration;
-            setTotalDuration(audio.duration);
-          }
-        };
-
-        audio.onended = () => {
-          if (token === playTokenRef.current && playingRef.current) {
-            timelineRef.current = 0;
-            audio.currentTime = 0;
-            void audio.play().catch(() => undefined);
-          }
-        };
-
-        const targetTime =
-          seekSeconds !== undefined ? seekSeconds : timelineRef.current;
-        if (Number.isFinite(audio.duration) && audio.duration > 5) {
-          durationRef.current = audio.duration;
-          setTotalDuration(audio.duration);
-          audio.currentTime = Math.min(targetTime, audio.duration - 0.15);
-        } else {
-          audio.currentTime = targetTime;
-        }
-
-        await audio.play();
-        if (token === playTokenRef.current) {
+      void playReelAudio(lang, seekSeconds, {
+        onLoadingChange: (loading) => setVoiceLoading(loading),
+        onStarted: (dur) => {
           audioReadyRef.current = true;
-          if (Number.isFinite(audio.duration) && audio.duration > 5) {
-            durationRef.current = audio.duration;
-            setTotalDuration(audio.duration);
+          setAutoplayBlocked(false);
+          setVoiceError(null);
+          if (Number.isFinite(dur) && dur > 5) {
+            durationRef.current = dur;
+            setTotalDuration(dur);
           }
-        }
-      } catch (err) {
-        if ((err as Error)?.name === 'AbortError') return;
-        const msg =
-          err instanceof Error ? err.message : 'Voiceover unavailable';
-        if (token === playTokenRef.current) {
-          setVoiceError(msg);
+        },
+        onAutoplayBlocked: () => {
           audioReadyRef.current = false;
-        }
-      } finally {
-        if (token === playTokenRef.current) {
-          setVoiceLoading(false);
-        }
-      }
+          setAutoplayBlocked(true);
+          setVoiceError(null);
+        },
+        onError: (msg) => {
+          audioReadyRef.current = false;
+          setVoiceError(msg);
+        },
+      });
     },
-    [fetchReelUrl],
+    [],
   );
+
+  // Start Web Audio playback on mount and clean up on modal close
+  useEffect(() => {
+    const cachedDur = getCachedReelDuration(languageRef.current);
+    if (cachedDur && cachedDur > 5) {
+      durationRef.current = cachedDur;
+      setTotalDuration(cachedDur);
+    }
+
+    if (voiceEnabledRef.current && playingRef.current) {
+      triggerAudioPlay(languageRef.current, timelineRef.current);
+    }
+
+    return () => {
+      audioReadyRef.current = false;
+      stopAndResetReelAudio();
+    };
+  }, [triggerAudioPlay]);
+
+  // Handle language switch while player is open
+  useEffect(() => {
+    if (prevLanguageRef.current === language) return;
+    prevLanguageRef.current = language;
+
+    timelineRef.current = 0;
+    setCurrentTime(0);
+    setActiveBeatIdx(0);
+    audioReadyRef.current = false;
+    pauseReelAudio();
+
+    if (playingRef.current && voiceEnabledRef.current) {
+      triggerAudioPlay(language, 0);
+    }
+  }, [language, triggerAudioPlay]);
 
   const seekToSeconds = useCallback(
     (sec: number) => {
@@ -345,57 +284,12 @@ export function EducationalVideoPlayer({
       );
       if (beatIdx >= 0) setActiveBeatIdx(beatIdx);
 
-      const audio = audioElRef.current;
-      if (audio && audioReadyRef.current) {
-        audio.currentTime = clamped;
+      if (voiceEnabledRef.current && playingRef.current) {
+        triggerAudioPlay(language, clamped);
       }
     },
-    [],
+    [language, triggerAudioPlay],
   );
-
-  useEffect(() => {
-    playingRef.current = isPlaying;
-    if (!isPlaying) {
-      playTokenRef.current += 1;
-      audioElRef.current?.pause();
-    } else if (voiceEnabledRef.current) {
-      void startOrResumeReelAudio(language, timelineRef.current);
-    }
-  }, [isPlaying, language, startOrResumeReelAudio]);
-
-  useEffect(() => {
-    voiceEnabledRef.current = voiceEnabled;
-    if (!voiceEnabled) {
-      stopAudio();
-      setVoiceLoading(false);
-    } else if (playingRef.current) {
-      void startOrResumeReelAudio(language, timelineRef.current);
-    }
-  }, [voiceEnabled, language, startOrResumeReelAudio, stopAudio]);
-
-  useEffect(() => {
-    timelineRef.current = 0;
-    setCurrentTime(0);
-    setActiveBeatIdx(0);
-    stopAudio();
-    if (playingRef.current && voiceEnabledRef.current) {
-      void startOrResumeReelAudio(language, 0);
-    }
-  }, [language, startOrResumeReelAudio, stopAudio]);
-
-  useEffect(() => {
-    return () => {
-      stopAudio();
-      abortSetRef.current.forEach((c) => c.abort());
-      abortSetRef.current.clear();
-      urlCacheRef.current.forEach((u) => URL.revokeObjectURL(u));
-      urlCacheRef.current.clear();
-      if (audioElRef.current) {
-        audioElRef.current.src = '';
-        audioElRef.current = null;
-      }
-    };
-  }, [stopAudio]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -444,7 +338,9 @@ export function EducationalVideoPlayer({
         drawH = drawW / imgAspect;
       }
       const dx = (w - drawW) / 2 + offsetX;
-      const dy = (h - drawH) / 2 + offsetY;
+      const dy =
+        (imgAspect < canvasAspect ? (h - drawH) * 0.1 : (h - drawH) / 2) +
+        offsetY;
 
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -554,18 +450,14 @@ export function EducationalVideoPlayer({
 
       if (playingRef.current) {
         globalTimeRef.current += dt;
-        const audio = audioElRef.current;
+        const activeClock = voiceEnabledRef.current
+          ? getActiveReelAudioTime(languageRef.current)
+          : null;
 
-        if (
-          voiceEnabledRef.current &&
-          audio &&
-          audioReadyRef.current &&
-          !audio.paused &&
-          Number.isFinite(audio.duration) &&
-          audio.duration > 5
-        ) {
-          durationRef.current = audio.duration;
-          timelineRef.current = audio.currentTime;
+        if (activeClock && activeClock.playing && activeClock.duration > 5) {
+          durationRef.current = activeClock.duration;
+          timelineRef.current = activeClock.currentTime;
+          audioReadyRef.current = true;
         } else {
           timelineRef.current += dt;
           if (timelineRef.current >= durationRef.current) {
@@ -778,12 +670,61 @@ export function EducationalVideoPlayer({
     seekToSeconds(clickRatio * totalDuration);
   };
 
-  const handleRestart = () => {
-    setIsPlaying(true);
+  const handleTogglePlay = () => {
+    const next = !isPlaying;
+    playingRef.current = next;
+    setIsPlaying(next);
+
+    if (!next) {
+      pauseReelAudio();
+      setVoiceLoading(false);
+    } else if (voiceEnabledRef.current) {
+      triggerAudioPlay(language, timelineRef.current);
+    }
+  };
+
+  const handleToggleVoice = () => {
+    // If mobile blocked autoplay while logically "on", first tap unlocks sound instead of muting
+    if (voiceEnabled && autoplayBlocked) {
+      playingRef.current = true;
+      setIsPlaying(true);
+      voiceEnabledRef.current = true;
+      setAutoplayBlocked(false);
+      triggerAudioPlay(language, timelineRef.current);
+      return;
+    }
+
+    const next = !voiceEnabled;
+    voiceEnabledRef.current = next;
+    setVoiceEnabled(next);
+
+    if (!next) {
+      audioReadyRef.current = false;
+      setAutoplayBlocked(false);
+      setVoiceLoading(false);
+      pauseReelAudio();
+    } else if (playingRef.current) {
+      triggerAudioPlay(language, timelineRef.current);
+    }
+  };
+
+  const handleUnlockSoundOnTap = () => {
+    voiceEnabledRef.current = true;
     playingRef.current = true;
-    seekToSeconds(0);
+    setVoiceEnabled(true);
+    setIsPlaying(true);
+    setAutoplayBlocked(false);
+    triggerAudioPlay(language, timelineRef.current);
+  };
+
+  const handleRestart = () => {
+    playingRef.current = true;
+    setIsPlaying(true);
+    timelineRef.current = 0;
+    setCurrentTime(0);
+    setActiveBeatIdx(0);
     if (voiceEnabledRef.current) {
-      void startOrResumeReelAudio(language, 0);
+      triggerAudioPlay(language, 0);
     }
   };
 
@@ -794,8 +735,38 @@ export function EducationalVideoPlayer({
           ref={canvasRef}
           width={720}
           height={540}
-          className="w-full h-full block"
+          onClick={() => {
+            if (autoplayBlocked || !voiceEnabled) {
+              handleUnlockSoundOnTap();
+            } else {
+              handleTogglePlay();
+            }
+          }}
+          className="w-full h-full block cursor-pointer touch-manipulation"
         />
+
+        {/* Mobile Tap-to-Enable-Sound prompt whenever browser blocks autoplay */}
+        {voiceEnabled && autoplayBlocked && (
+          <button
+            type="button"
+            onClick={handleUnlockSoundOnTap}
+            className="absolute inset-0 z-10 flex items-center justify-center bg-[#0B1020]/35 cursor-pointer touch-manipulation"
+            aria-label={
+              language === 'ru'
+                ? 'Включить звук ролика'
+                : 'Tap to enable showreel sound'
+            }
+          >
+            <span className="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-[#8B5CF6] text-[#F5F7FC] text-sm font-semibold shadow-2xl border border-[#54D6E8]/70 hover:bg-[#7C3AED] transition-colors">
+              <Volume2 className="w-5 h-5 text-[#54D6E8]" aria-hidden="true" />
+              <span>
+                {language === 'ru'
+                  ? 'Включить звук ролика'
+                  : 'Tap to Enable Sound'}
+              </span>
+            </span>
+          </button>
+        )}
 
         {/* Dynamic synchronized subtitle overlay */}
         <div className="absolute inset-x-0 bottom-4 px-4 sm:px-6 pt-8 pb-2 bg-gradient-to-t from-[#0B1020] via-[#0B1020]/85 to-transparent pointer-events-none">
@@ -816,21 +787,23 @@ export function EducationalVideoPlayer({
           aria-valuemax={Math.round(totalDuration)}
           aria-valuenow={Math.round(currentTime)}
           onClick={handleProgressBarClick}
-          className="group relative h-2.5 w-full rounded-full bg-[#0B1020] border border-[#29344A] cursor-pointer overflow-hidden"
+          className="py-1.5 cursor-pointer touch-manipulation"
         >
-          <div
-            className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#54D6E8]"
-            style={{ width: `${progressPct}%` }}
-          />
+          <div className="relative h-2.5 w-full rounded-full bg-[#0B1020] border border-[#29344A] overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#54D6E8]"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setIsPlaying((p) => !p)}
+              onClick={handleTogglePlay}
               aria-label={isPlaying ? 'Pause video' : 'Play video'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#8B5CF6] text-[#F5F7FC] hover:bg-[#7C3AED] transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#8B5CF6] text-[#F5F7FC] hover:bg-[#7C3AED] transition-colors shrink-0 cursor-pointer touch-manipulation"
             >
               {isPlaying ? (
                 <Pause className="w-4 h-4" />
@@ -845,7 +818,7 @@ export function EducationalVideoPlayer({
               aria-label={
                 language === 'ru' ? 'Смотреть сначала' : 'Restart video'
               }
-              className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#29344A] bg-[#182338] text-[#AAB5C8] hover:text-[#F5F7FC] hover:border-[#54D6E8] transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-[#29344A] bg-[#182338] text-[#AAB5C8] hover:text-[#F5F7FC] hover:border-[#54D6E8] transition-colors shrink-0 cursor-pointer touch-manipulation"
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -857,12 +830,14 @@ export function EducationalVideoPlayer({
 
           <button
             type="button"
-            onClick={() => setVoiceEnabled((v) => !v)}
-            aria-pressed={voiceEnabled}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors shrink-0 cursor-pointer ${
-              voiceEnabled
-                ? 'bg-[#182338] border-[#54D6E8]/70 text-[#54D6E8]'
-                : 'bg-[#0B1020] border-[#29344A] text-[#AAB5C8] hover:text-[#F5F7FC]'
+            onClick={handleToggleVoice}
+            aria-pressed={voiceEnabled && !autoplayBlocked}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors shrink-0 cursor-pointer touch-manipulation ${
+              autoplayBlocked && voiceEnabled
+                ? 'bg-[#8B5CF6] border-[#54D6E8] text-[#F5F7FC]'
+                : voiceEnabled
+                  ? 'bg-[#182338] border-[#54D6E8]/70 text-[#54D6E8]'
+                  : 'bg-[#0B1020] border-[#29344A] text-[#AAB5C8] hover:text-[#F5F7FC]'
             }`}
           >
             {voiceLoading ? (
@@ -876,13 +851,17 @@ export function EducationalVideoPlayer({
               <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
             )}
             <span>
-              {language === 'ru'
-                ? voiceEnabled
-                  ? 'Живой голос: Вкл'
-                  : 'Голос: Выкл'
-                : voiceEnabled
-                  ? 'Human Voice: On'
-                  : 'Voice: Off'}
+              {autoplayBlocked && voiceEnabled
+                ? language === 'ru'
+                  ? 'Включить звук'
+                  : 'Tap for Sound'
+                : language === 'ru'
+                  ? voiceEnabled
+                    ? 'Живой голос: Вкл'
+                    : 'Голос: Выкл'
+                  : voiceEnabled
+                    ? 'Human Voice: On'
+                    : 'Voice: Off'}
             </span>
           </button>
         </div>
@@ -904,7 +883,7 @@ export function EducationalVideoPlayer({
                 key={beat.id}
                 type="button"
                 onClick={() => seekToSeconds(beat.startFrac * totalDuration)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${
                   isCurrent
                     ? 'bg-[#182338] text-[#54D6E8] border border-[#54D6E8]/60'
                     : 'bg-[#0B1020] text-[#AAB5C8] border border-[#29344A] hover:text-[#F5F7FC]'

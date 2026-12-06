@@ -29,11 +29,11 @@ const SYNTHESIS_SLIDES: {
     subEn: 'Optical Core Frame Synthesis · 01',
   },
   {
-    src: '/src/assets/images/reel_scene_intro_hero_1796450899821.jpg',
-    stageRu: 'Цветокоррекция и глубина',
-    stageEn: 'Color Grading & Depth',
-    subRu: 'Студийный свет и композиция · 02',
-    subEn: 'Studio Lighting & Depth Pass · 02',
+    src: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+    stageRu: 'Портрет и AI-образ',
+    stageEn: 'Portrait & Visual Style',
+    subRu: 'Айдана Ниязалиева · 02',
+    subEn: 'Aidana Niyazalieva · 02',
   },
   {
     src: '/src/assets/images/reel_scene_research_data_1796450898867.jpg',
@@ -60,9 +60,9 @@ const SYNTHESIS_SLIDES: {
 
 const TOP_TRACK_FRAMES: ReelGalleryFrame[] = [
   {
-    src: '/src/assets/images/reel_scene_intro_hero_1796450899821.jpg',
-    labelRu: 'Видео-визитка · Сцена 01',
-    labelEn: 'Showreel · Scene 01',
+    src: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+    labelRu: 'Видео-визитка · Айдана',
+    labelEn: 'Showreel · Aidana',
     projectId: 'custom-ai-video',
   },
   {
@@ -165,7 +165,11 @@ function MarqueeTile({
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`w-full h-full object-cover ${
+              frame.src.includes('WhatsApp_Image')
+                ? 'object-[50%_16%]'
+                : 'object-center'
+            } transition-transform duration-500 group-hover:scale-105`}
           />
         )}
       </div>
@@ -230,7 +234,10 @@ export function AiCreativeMotionStrip({
       }
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.drawImage(img, (w - dw) / 2 + panX, (h - dh) / 2 + panY, dw, dh);
+      const dx = (w - dw) / 2 + panX;
+      const dy =
+        (imgAspect < canvasAspect ? (h - dh) * 0.13 : (h - dh) / 2) + panY;
+      ctx.drawImage(img, dx, dy, dw, dh);
       ctx.restore();
     };
 
@@ -414,8 +421,8 @@ export function AiCreativeMotionStrip({
                 <Film className="w-3.5 h-3.5 text-[#B7A1FF]" aria-hidden="true" />
                 <span>
                   {language === 'ru'
-                    ? 'Смотреть 23-сек ролик со звуком'
-                    : 'Watch 22s voiced showreel'}
+                    ? 'Смотреть ~25-сек ролик со звуком'
+                    : 'Watch ~25s voiced showreel'}
                 </span>
               </span>
               <span className="font-mono tabular-nums text-[11px] text-[#54D6E8]">

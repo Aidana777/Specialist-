@@ -41,21 +41,26 @@ export function ProjectVisual({
         </div>
       ) : cycleSources ? (
         <div className="relative w-full h-full">
-          {cycleSources.map((src, idx) => (
-            <img
-              key={src}
-              src={src}
-              alt={idx === 0 ? imageAlt : `${imageAlt} — ${idx + 1}`}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={() => {
-                if (idx === 0) setHasError(true);
-              }}
-              className={`absolute inset-0 w-full h-full object-cover animate-ken-burns transition-opacity duration-1000 ${
-                idx === activeSceneIdx ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-          ))}
+          {cycleSources.map((src, idx) => {
+            const isPortrait = src.includes('WhatsApp_Image');
+            return (
+              <img
+                key={src}
+                src={src}
+                alt={idx === 0 ? imageAlt : `${imageAlt} — ${idx + 1}`}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={() => {
+                  if (idx === 0) setHasError(true);
+                }}
+                className={`absolute inset-0 w-full h-full object-cover ${
+                  isPortrait ? 'object-[50%_15%]' : 'object-center'
+                } animate-ken-burns transition-opacity duration-1000 ${
+                  idx === activeSceneIdx ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            );
+          })}
         </div>
       ) : (
         <img
@@ -64,7 +69,9 @@ export function ProjectVisual({
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
-          className="w-full h-full object-cover animate-ken-burns transition-transform duration-500 group-hover:scale-[1.06]"
+          className={`w-full h-full object-cover ${
+            imageSrc.includes('WhatsApp_Image') ? 'object-[50%_15%]' : 'object-center'
+          } animate-ken-burns transition-transform duration-500 group-hover:scale-[1.06]`}
         />
       )}
 
