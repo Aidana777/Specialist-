@@ -15,10 +15,12 @@ import {
 } from 'lucide-react';
 import { Language } from '../data/portfolioData';
 import {
+  attachReelAudioCallbacks,
   getActiveReelAudioTime,
   getCachedReelDuration,
+  isReelAudioActive,
   pauseReelAudio,
-  playReelAudio,
+  startReelAudioSync,
   stopAndResetReelAudio,
 } from '../utils/reelAudio';
 
@@ -42,7 +44,7 @@ interface ReelBeat {
   motif: 'horizon' | 'radar' | 'scanner' | 'network' | 'viewport' | 'prism';
 }
 
-const DEFAULT_REEL_DURATION = 26;
+const DEFAULT_REEL_DURATION = 22;
 
 const REEL_BEATS: ReelBeat[] = [
   {
@@ -212,7 +214,7 @@ export function EducationalVideoPlayer({
       if (!voiceEnabledRef.current || !playingRef.current) return;
 
       setVoiceError(null);
-      void playReelAudio(lang, seekSeconds, {
+      startReelAudioSync(lang, seekSeconds, {
         onLoadingChange: (loading) => setVoiceLoading(loading),
         onStarted: (dur) => {
           audioReadyRef.current = true;
@@ -237,7 +239,7 @@ export function EducationalVideoPlayer({
     [],
   );
 
-  // Start Web Audio playback on mount and clean up on modal close
+  // Attach to synchronous audio started on card tap (or start if opened without gesture), and clean up on close
   useEffect(() => {
     const cachedDur = getCachedReelDuration(languageRef.current);
     if (cachedDur && cachedDur > 5) {
@@ -245,15 +247,43 @@ export function EducationalVideoPlayer({
       setTotalDuration(cachedDur);
     }
 
-    if (voiceEnabledRef.current && playingRef.current) {
-      triggerAudioPlay(languageRef.current, timelineRef.current);
+    const callbacks = {
+      onLoadingChange: (loading: boolean) => setVoiceLoading(loading),
+      onStarted: (dur: number) => {
+        audioReadyRef.current = true;
+        setAutoplayBlocked(false);
+        setVoiceError(null);
+        if (Number.isFinite(dur) && dur > 5) {
+          durationRef.current = dur;
+          setTotalDuration(dur);
+        }
+      },
+      onAutoplayBlocked: () => {
+        audioReadyRef.current = false;
+        setAutoplayBlocked(true);
+        setVoiceError(null);
+      },
+      onError: (msg: string) => {
+        audioReadyRef.current = false;
+        setVoiceError(msg);
+      },
+    };
+
+    attachReelAudioCallbacks(callbacks);
+
+    if (
+      voiceEnabledRef.current &&
+      playingRef.current &&
+      !isReelAudioActive(languageRef.current)
+    ) {
+      startReelAudioSync(languageRef.current, timelineRef.current, callbacks);
     }
 
     return () => {
       audioReadyRef.current = false;
       stopAndResetReelAudio();
     };
-  }, [triggerAudioPlay]);
+  }, []);
 
   // Handle language switch while player is open
   useEffect(() => {
@@ -307,10 +337,6 @@ export function EducationalVideoPlayer({
     const reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
-    if (reducedMotion) {
-      playingRef.current = false;
-      setIsPlaying(false);
-    }
 
     let rafId = 0;
     let lastTs = performance.now();
@@ -501,13 +527,15 @@ export function EducationalVideoPlayer({
           ? easeInOutCubic((shotLocal - cutStart) / (1 - cutStart))
           : 0;
 
+      const motionScale = reducedMotion ? 0.15 : 1;
       const dirX = shotIdx % 2 === 0 ? 1 : -1;
       const dirY = shotIdx % 3 === 0 ? -1 : 1;
 
       // Active outgoing camera glide
-      const outScale = 1.07 + shotLocal * 0.11 + cutProgress * 0.06;
-      const outPanX = dirX * (shotLocal - 0.5) * 34 - dirX * cutProgress * 36;
-      const outPanY = dirY * (shotLocal - 0.5) * 18;
+      const outScale = 1.07 + (shotLocal * 0.11 + cutProgress * 0.06) * motionScale;
+      const outPanX =
+        (dirX * (shotLocal - 0.5) * 34 - dirX * cutProgress * 36) * motionScale;
+      const outPanY = dirY * (shotLocal - 0.5) * 18 * motionScale;
 
       drawFrame(
         loadedImages[shotIdx],

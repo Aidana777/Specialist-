@@ -145,7 +145,32 @@ async function requestTtsAudio(
   if (!base64Audio) {
     throw new Error('Empty audio payload returned by TTS model.');
   }
-  return Buffer.from(base64Audio, 'base64');
+  const rawBuf = Buffer.from(base64Audio, 'base64');
+  if (rawBuf.length > 44 && rawBuf.subarray(0, 4).toString('ascii') === 'RIFF') {
+    let offset = 12;
+    let dataStart = 44;
+    let dataSize = rawBuf.length - 44;
+    while (offset + 8 <= rawBuf.length) {
+      const id = rawBuf.subarray(offset, offset + 4).toString('ascii');
+      const size = rawBuf.readUInt32LE(offset + 4);
+      if (id === 'data') {
+        dataStart = offset + 8;
+        dataSize = Math.min(size, rawBuf.length - dataStart);
+        break;
+      }
+      offset += 8 + size + (size % 2);
+    }
+    if (dataStart + dataSize < rawBuf.length) {
+      const cleanBuf = Buffer.alloc(44 + dataSize);
+      rawBuf.copy(cleanBuf, 0, 0, 36);
+      cleanBuf.writeUInt32LE(36 + dataSize, 4);
+      cleanBuf.write('data', 36);
+      cleanBuf.writeUInt32LE(dataSize, 40);
+      rawBuf.copy(cleanBuf, 44, dataStart, dataStart + dataSize);
+      return cleanBuf;
+    }
+  }
+  return rawBuf;
 }
 
 async function generateChapterWav(
@@ -221,6 +246,73 @@ async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
 
+  const sendWavWithRange = (
+    req: express.Request,
+    res: express.Response,
+    wavBuffer: Buffer,
+  ) => {
+    const totalLength = wavBuffer.length;
+    const rangeHeader = req.headers.range;
+
+    res.setHeader('Content-Type', 'audio/wav');
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+
+    if (rangeHeader) {
+      const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
+      if (!match) {
+        res.status(416).setHeader('Content-Range', `bytes */${totalLength}`).end();
+        return;
+      }
+      const start = match[1] ? Number.parseInt(match[1], 10) : 0;
+      const end = match[2]
+        ? Math.min(Number.parseInt(match[2], 10), totalLength - 1)
+        : totalLength - 1;
+
+      if (
+        Number.isNaN(start) ||
+        Number.isNaN(end) ||
+        start < 0 ||
+        start >= totalLength ||
+        start > end
+      ) {
+        res.status(416).setHeader('Content-Range', `bytes */${totalLength}`).end();
+        return;
+      }
+
+      const chunk = wavBuffer.subarray(start, end + 1);
+      res.status(206);
+      res.setHeader('Content-Range', `bytes ${start}-${end}/${totalLength}`);
+      res.setHeader('Content-Length', String(chunk.length));
+      res.send(chunk);
+      return;
+    }
+
+    res.setHeader('Content-Length', String(totalLength));
+    res.send(wavBuffer);
+  };
+
+  app.get('/audio/:file', (req, res) => {
+    const fileName = path.basename(req.params.file || '');
+    if (!/^showreel-(ru|en)\.wav$/.test(fileName)) {
+      res.status(404).end();
+      return;
+    }
+
+    const candidates = [
+      path.resolve(__dirname, 'public', 'audio', fileName),
+      path.resolve(__dirname, 'dist', 'audio', fileName),
+    ];
+    const foundPath = candidates.find((p) => fs.existsSync(p));
+    if (!foundPath) {
+      res.status(404).end();
+      return;
+    }
+
+    const wavBuffer = fs.readFileSync(foundPath);
+    sendWavWithRange(req, res, wavBuffer);
+  });
+
   app.get('/api/voiceover', async (req, res) => {
     const langParam = req.query.lang === 'en' ? 'en' : 'ru';
     const modeParam = req.query.mode === 'reel' ? 'reel' : 'chapter';
@@ -236,6 +328,19 @@ async function startServer() {
       return;
     }
 
+    // Serve pre-generated static reel file if available for instant zero-latency playback
+    if (modeParam === 'reel') {
+      const staticCandidates = [
+        path.resolve(__dirname, 'public', 'audio', `showreel-${langParam}.wav`),
+        path.resolve(__dirname, 'dist', 'audio', `showreel-${langParam}.wav`),
+      ];
+      const staticPath = staticCandidates.find((p) => fs.existsSync(p));
+      if (staticPath) {
+        sendWavWithRange(req, res, fs.readFileSync(staticPath));
+        return;
+      }
+    }
+
     if (!process.env.GEMINI_API_KEY) {
       res.status(503).json({
         error: 'GEMINI_API_KEY is not configured on the server.',
@@ -248,45 +353,7 @@ async function startServer() {
         modeParam === 'reel'
           ? await generateReelWav(langParam)
           : await generateChapterWav(langParam, chapterParam);
-      const totalLength = wavBuffer.length;
-      const rangeHeader = req.headers.range;
-
-      res.setHeader('Content-Type', 'audio/wav');
-      res.setHeader('Accept-Ranges', 'bytes');
-      res.setHeader('Cache-Control', 'public, max-age=86400');
-
-      if (rangeHeader) {
-        const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader.trim());
-        if (!match) {
-          res.status(416).setHeader('Content-Range', `bytes */${totalLength}`).end();
-          return;
-        }
-        const start = match[1] ? Number.parseInt(match[1], 10) : 0;
-        const end = match[2]
-          ? Math.min(Number.parseInt(match[2], 10), totalLength - 1)
-          : totalLength - 1;
-
-        if (
-          Number.isNaN(start) ||
-          Number.isNaN(end) ||
-          start < 0 ||
-          start >= totalLength ||
-          start > end
-        ) {
-          res.status(416).setHeader('Content-Range', `bytes */${totalLength}`).end();
-          return;
-        }
-
-        const chunk = wavBuffer.subarray(start, end + 1);
-        res.status(206);
-        res.setHeader('Content-Range', `bytes ${start}-${end}/${totalLength}`);
-        res.setHeader('Content-Length', String(chunk.length));
-        res.send(chunk);
-        return;
-      }
-
-      res.setHeader('Content-Length', String(totalLength));
-      res.send(wavBuffer);
+      sendWavWithRange(req, res, wavBuffer);
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Failed to generate voiceover.';

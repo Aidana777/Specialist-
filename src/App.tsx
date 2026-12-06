@@ -30,7 +30,7 @@ import { ProjectModal } from './components/ProjectModal';
 import { AiCreativeMotionStrip } from './components/AiCreativeMotionStrip';
 import {
   preloadReelAudio,
-  unlockAudioOnGestureSync,
+  startReelAudioSync,
 } from './utils/reelAudio';
 
 const SECTION_IDS = [
@@ -127,7 +127,7 @@ export default function App() {
 
   const openProjectWithGesture = (project: PortfolioProject) => {
     if (project.videoScenes && project.videoScenes.length > 0) {
-      unlockAudioOnGestureSync();
+      startReelAudioSync(language, 0);
     }
     setSelectedProject(project);
   };

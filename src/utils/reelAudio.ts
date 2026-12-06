@@ -1,48 +1,29 @@
 import { Language } from '../data/portfolioData';
 
-// 1-sample silent PCM WAV (44 bytes) used to activate iOS media playback session
-const SILENT_WAV_DATA_URI =
-  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+export interface ReelPlayCallbacks {
+  onLoadingChange?: (loading: boolean) => void;
+  onStarted?: (durationSec: number) => void;
+  onAutoplayBlocked?: () => void;
+  onError?: (message: string) => void;
+}
 
-let audioCtx: AudioContext | null = null;
-let gainNode: GainNode | null = null;
-let activeSource: AudioBufferSourceNode | null = null;
-let silentAudioEl: HTMLAudioElement | null = null;
+let reelAudioEl: HTMLAudioElement | null = null;
+let currentLang: Language = 'ru';
+let usingFallbackApi = false;
+let activeCallbacks: ReelPlayCallbacks = {};
+let playIntentActive = false;
+let pendingSeekSec: number | null = null;
+let playSeqId = 0;
 
-const rawBufferCache = new Map<Language, ArrayBuffer>();
-const rawInFlight = new Map<Language, Promise<ArrayBuffer>>();
-const decodedBufferCache = new Map<Language, AudioBuffer>();
+export function getStaticReelAudioUrl(lang: Language): string {
+  return `/audio/showreel-${lang}.wav`;
+}
 
-let playingState = false;
-let currentPlayingLang: Language | null = null;
-let startCtxTime = 0;
-let startOffsetSec = 0;
-let playSequenceToken = 0;
-
-export function getReelAudioUrl(lang: Language): string {
+export function getApiReelAudioUrl(lang: Language): string {
   return `/api/voiceover?lang=${encodeURIComponent(lang)}&mode=reel`;
 }
 
-function getAudioContextConstructor(): typeof AudioContext | undefined {
-  if (typeof window === 'undefined') return undefined;
-  return (
-    window.AudioContext ||
-    (window as unknown as { webkitAudioContext?: typeof AudioContext })
-      .webkitAudioContext
-  );
-}
-
-function ensureAudioContext(): AudioContext | null {
-  const Ctor = getAudioContextConstructor();
-  if (!Ctor) return null;
-
-  if (!audioCtx) {
-    audioCtx = new Ctor();
-    gainNode = audioCtx.createGain();
-    gainNode.gain.value = 1;
-    gainNode.connect(audioCtx.destination);
-  }
-
+function activateMediaAudioSession(): void {
   try {
     const nav = navigator as unknown as {
       audioSession?: { type: string };
@@ -53,207 +34,242 @@ function ensureAudioContext(): AudioContext | null {
   } catch {
     // Ignore on browsers without navigator.audioSession
   }
-
-  return audioCtx;
 }
 
-/**
- * Unlocks Web Audio & iOS media audio session SYNCHRONOUSLY inside a user tap/click.
- * Must be called directly in an event handler before any `await`.
- */
-export function unlockAudioOnGestureSync(): boolean {
-  const ctx = ensureAudioContext();
-  if (!ctx) return false;
-
-  try {
-    if (ctx.state === 'suspended') {
-      void ctx.resume().catch(() => undefined);
-    }
-    const tinyBuffer = ctx.createBuffer(1, 1, 22050);
-    const tinySrc = ctx.createBufferSource();
-    tinySrc.buffer = tinyBuffer;
-    tinySrc.connect(ctx.destination);
-    tinySrc.start(0);
-  } catch {
-    // Ignore unlock error
-  }
-
-  // Ping silent <audio playsinline> so iOS routes Web Audio through Media channel
-  try {
-    if (!silentAudioEl && typeof document !== 'undefined') {
-      silentAudioEl = document.createElement('audio');
-      silentAudioEl.setAttribute('playsinline', '');
-      silentAudioEl.setAttribute('webkit-playsinline', '');
-      silentAudioEl.preload = 'auto';
-      silentAudioEl.src = SILENT_WAV_DATA_URI;
-      silentAudioEl.volume = 0.01;
-    }
-    if (silentAudioEl) {
-      silentAudioEl.currentTime = 0;
-      void silentAudioEl.play().catch(() => undefined);
-    }
-  } catch {
-    // Ignore if silent ping unavailable
-  }
-
-  return ctx.state === 'running';
+function getSafeTargetTime(audio: HTMLAudioElement, sec: number): number {
+  const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+  if (dur <= 0) return Math.max(0, sec);
+  return ((sec % dur) + dur) % dur;
 }
 
-export async function fetchReelArrayBuffer(lang: Language): Promise<ArrayBuffer> {
-  const cached = rawBufferCache.get(lang);
-  if (cached) return cached;
+function ensureAudioElement(): HTMLAudioElement | null {
+  if (typeof document === 'undefined') return null;
+  if (reelAudioEl) return reelAudioEl;
 
-  const existing = rawInFlight.get(lang);
-  if (existing) return existing;
+  const audio = document.createElement('audio');
+  audio.setAttribute('playsinline', '');
+  audio.setAttribute('webkit-playsinline', '');
+  audio.preload = 'auto';
+  audio.loop = true;
+  audio.muted = false;
+  audio.volume = 1;
 
-  const promise = (async () => {
-    const res = await fetch(getReelAudioUrl(lang), {
-      credentials: 'same-origin',
-    });
-    if (!res.ok) {
-      let msg = `HTTP ${res.status}`;
+  audio.addEventListener('loadedmetadata', () => {
+    if (pendingSeekSec !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
       try {
-        const data = (await res.json()) as { error?: string };
-        if (data.error) msg = data.error;
+        audio.currentTime = getSafeTargetTime(audio, pendingSeekSec);
       } catch {
-        // Keep HTTP status
+        // Ignore seek errors before full buffer
       }
-      throw new Error(msg);
+      pendingSeekSec = null;
     }
-    const buf = await res.arrayBuffer();
-    rawBufferCache.set(lang, buf);
-    return buf;
-  })();
-
-  rawInFlight.set(lang, promise);
-  try {
-    return await promise;
-  } finally {
-    rawInFlight.delete(lang);
-  }
-}
-
-async function getDecodedReelBuffer(lang: Language): Promise<AudioBuffer> {
-  const cached = decodedBufferCache.get(lang);
-  if (cached) return cached;
-
-  const raw = await fetchReelArrayBuffer(lang);
-  const ctx = ensureAudioContext();
-  if (!ctx) {
-    throw new Error('Web Audio API is not supported in this browser.');
-  }
-
-  // Clone buffer with .slice(0) because decodeAudioData detaches the input ArrayBuffer
-  const decoded = await ctx.decodeAudioData(raw.slice(0));
-  decodedBufferCache.set(lang, decoded);
-  return decoded;
-}
-
-function stopActiveSourceNode(): void {
-  if (activeSource) {
-    try {
-      activeSource.onended = null;
-      activeSource.stop();
-      activeSource.disconnect();
-    } catch {
-      // Source may already be stopped
+    if (playIntentActive && !audio.paused && Number.isFinite(audio.duration) && audio.duration > 1) {
+      activeCallbacks.onLoadingChange?.(false);
+      activeCallbacks.onStarted?.(audio.duration);
     }
-    activeSource = null;
-  }
-  playingState = false;
-}
+  });
 
-export interface ReelPlayCallbacks {
-  onLoadingChange?: (loading: boolean) => void;
-  onStarted?: (durationSec: number) => void;
-  onAutoplayBlocked?: () => void;
-  onError?: (message: string) => void;
-}
+  audio.addEventListener('playing', () => {
+    if (!playIntentActive) return;
+    activeCallbacks.onLoadingChange?.(false);
+    const dur =
+      Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 22;
+    activeCallbacks.onStarted?.(dur);
+  });
 
-export async function playReelAudio(
-  lang: Language,
-  offsetSeconds: number,
-  callbacks: ReelPlayCallbacks = {},
-): Promise<void> {
-  const token = ++playSequenceToken;
-
-  // Run synchronous unlock FIRST in the caller's gesture stack
-  unlockAudioOnGestureSync();
-
-  const alreadyDecoded = decodedBufferCache.has(lang);
-  if (!alreadyDecoded) {
-    callbacks.onLoadingChange?.(true);
-  }
-
-  try {
-    const buffer = await getDecodedReelBuffer(lang);
-    if (token !== playSequenceToken) return;
-
-    const ctx = ensureAudioContext();
-    if (!ctx || !gainNode) {
-      throw new Error('AudioContext unavailable');
+  audio.addEventListener('canplay', () => {
+    if (playIntentActive && audio.paused) {
+      activeCallbacks.onLoadingChange?.(false);
     }
+  });
 
-    if (ctx.state === 'suspended') {
-      try {
-        await ctx.resume();
-      } catch {
-        // Check ctx.state right below
+  audio.addEventListener('error', () => {
+    if (!usingFallbackApi) {
+      usingFallbackApi = true;
+      const fallbackUrl = getApiReelAudioUrl(currentLang);
+      audio.setAttribute('data-reel-src', fallbackUrl);
+      audio.src = fallbackUrl;
+      audio.load();
+      if (playIntentActive) {
+        void audio.play().catch((err: unknown) => {
+          const name = err instanceof Error ? err.name : '';
+          if (name === 'NotAllowedError') {
+            activeCallbacks.onLoadingChange?.(false);
+            activeCallbacks.onAutoplayBlocked?.();
+          } else if (name !== 'AbortError') {
+            activeCallbacks.onLoadingChange?.(false);
+            activeCallbacks.onError?.(
+              err instanceof Error ? err.message : 'Failed to load voiceover.',
+            );
+          }
+        });
       }
-    }
-
-    if (token !== playSequenceToken) return;
-
-    if (ctx.state !== 'running') {
-      callbacks.onLoadingChange?.(false);
-      callbacks.onAutoplayBlocked?.();
       return;
     }
 
-    stopActiveSourceNode();
+    if (playIntentActive) {
+      activeCallbacks.onLoadingChange?.(false);
+      activeCallbacks.onError?.('Unable to play audio stream.');
+    }
+  });
 
-    const source = ctx.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    source.loopStart = 0;
-    source.loopEnd = buffer.duration;
-    source.connect(gainNode);
+  // Keep element anchored in the live DOM so mobile/desktop Safari never suspends it
+  audio.style.position = 'fixed';
+  audio.style.width = '1px';
+  audio.style.height = '1px';
+  audio.style.opacity = '0';
+  audio.style.pointerEvents = 'none';
+  audio.setAttribute('aria-hidden', 'true');
+  document.body?.appendChild(audio);
 
-    const safeOffset =
-      buffer.duration > 0
-        ? ((offsetSeconds % buffer.duration) + buffer.duration) %
-          buffer.duration
-        : 0;
+  reelAudioEl = audio;
+  return audio;
+}
 
-    source.start(0, safeOffset);
+export function isReelAudioActive(lang: Language): boolean {
+  return Boolean(
+    reelAudioEl &&
+      currentLang === lang &&
+      playIntentActive &&
+      !reelAudioEl.paused,
+  );
+}
 
-    activeSource = source;
-    playingState = true;
-    currentPlayingLang = lang;
-    startCtxTime = ctx.currentTime;
-    startOffsetSec = safeOffset;
+/**
+ * Starts or seeks the HTMLAudioElement SYNCHRONOUSLY inside a user click/tap.
+ * Using a real <audio> element guarantees iOS/iPadOS plays voice on the Media channel
+ * even when the hardware silent switch is enabled, and avoids AudioContext unlock timing failures.
+ */
+export function startReelAudioSync(
+  lang: Language,
+  offsetSeconds = 0,
+  callbacks?: ReelPlayCallbacks,
+): void {
+  if (callbacks) {
+    activeCallbacks = callbacks;
+  }
 
-    callbacks.onLoadingChange?.(false);
-    callbacks.onStarted?.(buffer.duration);
-  } catch (err) {
-    if (token !== playSequenceToken) return;
-    const message =
-      err instanceof Error ? err.message : 'Failed to load voiceover.';
-    callbacks.onLoadingChange?.(false);
-    callbacks.onError?.(message);
+  const audio = ensureAudioElement();
+  if (!audio) return;
+
+  activateMediaAudioSession();
+
+  const langChanged = currentLang !== lang;
+  const targetPath = usingFallbackApi
+    ? getApiReelAudioUrl(lang)
+    : getStaticReelAudioUrl(lang);
+  const currentAttr = audio.getAttribute('data-reel-src');
+  const needsNewSrc = langChanged || currentAttr !== targetPath;
+
+  // If gesture-initiated play() is already running on this exact track without an explicit seek, preserve it
+  if (!needsNewSrc && playIntentActive && !audio.paused && offsetSeconds <= 0.05) {
+    const dur =
+      Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 22;
+    if (audio.readyState >= 2) {
+      activeCallbacks.onLoadingChange?.(false);
+      activeCallbacks.onStarted?.(dur);
+    }
+    return;
+  }
+
+  const seq = ++playSeqId;
+  playIntentActive = true;
+  currentLang = lang;
+
+  if (needsNewSrc) {
+    usingFallbackApi = false;
+    const staticUrl = getStaticReelAudioUrl(lang);
+    audio.setAttribute('data-reel-src', staticUrl);
+    audio.src = staticUrl;
+    audio.load();
+    pendingSeekSec = offsetSeconds > 0.05 ? offsetSeconds : null;
+  } else if (Number.isFinite(audio.duration) && audio.duration > 1) {
+    const targetTime = getSafeTargetTime(audio, offsetSeconds);
+    if (Math.abs(audio.currentTime - targetTime) > 0.25) {
+      try {
+        audio.currentTime = targetTime;
+      } catch {
+        pendingSeekSec = targetTime;
+      }
+    }
+  } else {
+    pendingSeekSec = offsetSeconds > 0.05 ? offsetSeconds : null;
+  }
+
+  audio.muted = false;
+  audio.volume = 1;
+  audio.loop = true;
+
+  if (audio.readyState < 2) {
+    activeCallbacks.onLoadingChange?.(true);
+  }
+
+  const playPromise = audio.play();
+  if (playPromise !== undefined) {
+    playPromise
+      .then(() => {
+        if (seq !== playSeqId || !playIntentActive) return;
+        activeCallbacks.onLoadingChange?.(false);
+        const dur =
+          Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 22;
+        activeCallbacks.onStarted?.(dur);
+      })
+      .catch((err: unknown) => {
+        if (seq !== playSeqId || !playIntentActive) return;
+        const name = err instanceof Error ? err.name : '';
+        if (name === 'AbortError') return;
+        activeCallbacks.onLoadingChange?.(false);
+        if (name === 'NotAllowedError') {
+          activeCallbacks.onAutoplayBlocked?.();
+        } else {
+          activeCallbacks.onError?.(
+            err instanceof Error ? err.message : 'Unable to start voiceover.',
+          );
+        }
+      });
+  } else if (!audio.paused) {
+    activeCallbacks.onLoadingChange?.(false);
+    const dur =
+      Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 22;
+    activeCallbacks.onStarted?.(dur);
+  }
+}
+
+export function attachReelAudioCallbacks(callbacks: ReelPlayCallbacks): void {
+  activeCallbacks = callbacks;
+  const audio = reelAudioEl;
+  if (!audio) return;
+
+  if (playIntentActive && !audio.paused && audio.readyState >= 1) {
+    const dur =
+      Number.isFinite(audio.duration) && audio.duration > 1 ? audio.duration : 22;
+    activeCallbacks.onLoadingChange?.(false);
+    activeCallbacks.onStarted?.(dur);
   }
 }
 
 export function pauseReelAudio(): void {
-  playSequenceToken += 1;
-  stopActiveSourceNode();
+  playSeqId += 1;
+  playIntentActive = false;
+  if (reelAudioEl && !reelAudioEl.paused) {
+    reelAudioEl.pause();
+  }
 }
 
 export function stopAndResetReelAudio(): void {
-  playSequenceToken += 1;
-  stopActiveSourceNode();
-  currentPlayingLang = null;
-  startOffsetSec = 0;
+  playSeqId += 1;
+  playIntentActive = false;
+  pendingSeekSec = null;
+  if (reelAudioEl) {
+    try {
+      reelAudioEl.pause();
+      if (reelAudioEl.readyState >= 1) {
+        reelAudioEl.currentTime = 0;
+      }
+    } catch {
+      // Ignore reset errors
+    }
+  }
 }
 
 export function getActiveReelAudioTime(lang: Language): {
@@ -261,27 +277,40 @@ export function getActiveReelAudioTime(lang: Language): {
   currentTime: number;
   duration: number;
 } | null {
-  if (!playingState || currentPlayingLang !== lang || !audioCtx) {
+  if (!reelAudioEl || currentLang !== lang || !playIntentActive) {
     return null;
   }
-  const buffer = decodedBufferCache.get(lang);
-  if (!buffer || buffer.duration <= 0) return null;
-  if (audioCtx.state !== 'running') return null;
-
-  const elapsed = Math.max(0, audioCtx.currentTime - startCtxTime);
-  const currentTime = (startOffsetSec + elapsed) % buffer.duration;
+  if (reelAudioEl.paused || reelAudioEl.readyState < 1) {
+    return null;
+  }
+  const duration = reelAudioEl.duration;
+  if (!Number.isFinite(duration) || duration <= 1) {
+    return null;
+  }
   return {
     playing: true,
-    currentTime,
-    duration: buffer.duration,
+    currentTime: reelAudioEl.currentTime % duration,
+    duration,
   };
 }
 
 export function getCachedReelDuration(lang: Language): number | null {
-  return decodedBufferCache.get(lang)?.duration ?? null;
+  if (!reelAudioEl || currentLang !== lang) return null;
+  const dur = reelAudioEl.duration;
+  return Number.isFinite(dur) && dur > 1 ? dur : null;
 }
 
 export function preloadReelAudio(lang: Language): void {
   if (typeof window === 'undefined') return;
-  void fetchReelArrayBuffer(lang).catch(() => undefined);
+  const audio = ensureAudioElement();
+  if (!audio) return;
+
+  if (!audio.getAttribute('data-reel-src') || currentLang !== lang) {
+    currentLang = lang;
+    usingFallbackApi = false;
+    const url = getStaticReelAudioUrl(lang);
+    audio.setAttribute('data-reel-src', url);
+    audio.src = url;
+    audio.load();
+  }
 }
