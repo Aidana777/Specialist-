@@ -9,7 +9,12 @@ interface ProjectModalProps {
   project: PortfolioProject | null;
   language: Language;
   labels: {
+    roleLabel: string;
+    problemLabel: string;
+    architectureLabel: string;
     contributionLabel: string;
+    constraintsLabel: string;
+    outcomeLabel: string;
     toolsLabel: string;
     statusLabel: string;
     interactiveLabel: string;
@@ -18,12 +23,16 @@ interface ProjectModalProps {
   onClose: () => void;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function ProjectModal({
   project,
   language,
   labels,
   onClose,
 }: ProjectModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -52,6 +61,33 @@ export function ProjectModal({
       if (e.key === 'Escape') {
         e.preventDefault();
         onClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (!active || !dialogRef.current.contains(active)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        } else if (e.shiftKey && active === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && active === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -80,6 +116,7 @@ export function ProjectModal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-modal-title"
@@ -193,6 +230,7 @@ export function ProjectModal({
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={idx === activeAuditIdx}
                   onClick={() => setActiveAuditIdx(idx)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     idx === activeAuditIdx
@@ -260,6 +298,7 @@ export function ProjectModal({
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={idx === activeSkillIdx}
                   onClick={() => setActiveSkillIdx(idx)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     idx === activeSkillIdx
@@ -315,6 +354,7 @@ export function ProjectModal({
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={idx === activeSpecIdx}
                   onClick={() => setActiveSpecIdx(idx)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     idx === activeSpecIdx
@@ -349,10 +389,10 @@ export function ProjectModal({
         <div className="mt-6 pt-6 border-t border-[#29344A] grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
             <h4 className="text-xs font-semibold text-[#AAB5C8] tracking-wide">
-              {labels.contributionLabel}
+              {labels.roleLabel}
             </h4>
             <p className="mt-1.5 text-sm leading-relaxed text-[#F5F7FC]">
-              {project.contribution}
+              {project.role}
             </p>
           </div>
 
@@ -368,6 +408,51 @@ export function ProjectModal({
                 {project.toolsNote}
               </p>
             )}
+          </div>
+
+          <div>
+            <h4 className="text-xs font-semibold text-[#AAB5C8] tracking-wide">
+              {labels.problemLabel}
+            </h4>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#F5F7FC]/90">
+              {project.problem}
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-semibold text-[#AAB5C8] tracking-wide">
+              {labels.architectureLabel}
+            </h4>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#F5F7FC]/90">
+              {project.architecture}
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-semibold text-[#AAB5C8] tracking-wide">
+              {labels.contributionLabel}
+            </h4>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#F5F7FC]">
+              {project.contribution}
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-xs font-semibold text-[#AAB5C8] tracking-wide">
+              {labels.constraintsLabel}
+            </h4>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#AAB5C8]">
+              {project.constraints}
+            </p>
+          </div>
+
+          <div className="sm:col-span-2 rounded-xl bg-[#0B1020] border border-[#29344A] p-4">
+            <h4 className="text-xs font-semibold text-[#54D6E8] tracking-wide">
+              {labels.outcomeLabel}
+            </h4>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#F5F7FC]">
+              {project.verifiableOutcome}
+            </p>
           </div>
         </div>
 

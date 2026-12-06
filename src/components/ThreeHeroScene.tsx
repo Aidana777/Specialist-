@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { HeroSceneFallback } from './HeroSceneFallback';
 
 interface ThreeHeroSceneProps {
   ariaLabel: string;
@@ -83,12 +84,12 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       return;
     }
 
+    const viewportWidth = window.innerWidth;
+    const maxDpr = isSoftwareGl ? 1 : viewportWidth < 1024 ? 1.5 : 2;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
-    renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2),
-    );
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setClearColor(0x0b1020, 0);
     renderer.domElement.style.position = 'absolute';
     renderer.domElement.style.inset = '0';
@@ -285,10 +286,9 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       orbitSpinGroups.push({ group: spinGroup, speed: cfg.speed });
     });
 
-    // 7. Particle constellation scaled by viewport
-    const viewportWidth = window.innerWidth;
+    // 7. Particle constellation scaled cleanly by viewport width
     const particleCount =
-      viewportWidth >= 1024 ? 220 : viewportWidth >= 640 ? 110 : 60;
+      viewportWidth >= 1024 ? 180 : viewportWidth >= 640 ? 90 : 48;
 
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
@@ -397,10 +397,18 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
-    // Animation loop with Software WebGL pacing + reduced-motion compliance
+    // Animation loop paused automatically offscreen, in hidden tabs, or under reduced-motion
     let frameId = 0;
     let disposed = false;
+    let inViewport = true;
+    let tabVisible = !document.hidden;
     const clock = new THREE.Clock();
+
+    function stopLoop() {
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+      frameId = 0;
+    }
 
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
@@ -411,7 +419,10 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (disposed) return;
+        if (disposed || !inViewport || !tabVisible || contextLost || prefersReducedMotion) {
+          if (sync) gl.deleteSync(sync);
+          return;
+        }
         const state = sync ? gl.getSyncParameter(sync, gl.SYNC_STATUS) : gl.SIGNALED;
         if (state === gl.UNSIGNALED) {
           frameId = window.setTimeout(poll, 5);
@@ -464,7 +475,10 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     }
 
     function tick() {
-      if (disposed || contextLost) return;
+      if (disposed || contextLost || !inViewport || !tabVisible) {
+        frameId = 0;
+        return;
+      }
       const delta = Math.min(clock.getDelta(), 0.1);
       const elapsed = clock.getElapsedTime();
 
@@ -475,6 +489,7 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       renderer.render(scene, camera);
 
       if (prefersReducedMotion) {
+        frameId = 0;
         return;
       }
 
@@ -485,16 +500,45 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       }
     }
 
-    const handleMotionChange = (e: MediaQueryListEvent) => {
-      prefersReducedMotion = e.matches;
-      cancelAnimationFrame(frameId);
-      clearTimeout(frameId);
+    function syncPlaybackState() {
+      stopLoop();
+      if (disposed || contextLost || !inViewport || !tabVisible) {
+        return;
+      }
       if (prefersReducedMotion) {
         renderer.render(scene, camera);
       } else {
         clock.getDelta();
         tick();
       }
+    }
+
+    const intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        const nextVisible = entry.isIntersecting;
+        if (nextVisible !== inViewport) {
+          inViewport = nextVisible;
+          syncPlaybackState();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    intersectionObserver.observe(container);
+
+    const handleVisibilityChange = () => {
+      const nextVisible = !document.hidden;
+      if (nextVisible !== tabVisible) {
+        tabVisible = nextVisible;
+        syncPlaybackState();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      syncPlaybackState();
     };
     reducedMotionQuery.addEventListener('change', handleMotionChange);
 
@@ -502,17 +546,18 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     if (prefersReducedMotion) {
       updateScene(0.016, 1.2);
       renderer.render(scene, camera);
-    } else {
+    } else if (inViewport && tabVisible) {
       tick();
     }
 
     return () => {
       disposed = true;
-      cancelAnimationFrame(frameId);
+      stopLoop();
       cancelAnimationFrame(resizeRafId);
-      clearTimeout(frameId);
       window.removeEventListener('pointermove', handlePointerMove);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       reducedMotionQuery.removeEventListener('change', handleMotionChange);
+      intersectionObserver.disconnect();
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
@@ -527,6 +572,10 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       }
     };
   }, []);
+
+  if (fallbackActive) {
+    return <HeroSceneFallback ariaLabel={ariaLabel} caption={fallbackCaption} />;
+  }
 
   return (
     <div
@@ -544,86 +593,7 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
         }}
       />
 
-      {fallbackActive ? (
-        <Static3DFallback caption={fallbackCaption} />
-      ) : (
-        <div ref={mountRef} className="relative w-full h-full z-10" />
-      )}
-    </div>
-  );
-}
-
-function Static3DFallback({ caption }: { caption: string }) {
-  return (
-    <div className="relative z-10 flex flex-col items-center justify-center w-full h-full p-6">
-      <svg
-        viewBox="0 0 360 360"
-        className="w-64 h-64 sm:w-80 sm:h-80"
-        aria-hidden="true"
-      >
-        <defs>
-          <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#B7A1FF" stopOpacity="0.95" />
-            <stop offset="55%" stopColor="#8B5CF6" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#0B1020" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#54D6E8" />
-            <stop offset="100%" stopColor="#8B5CF6" />
-          </linearGradient>
-        </defs>
-        <circle cx="180" cy="180" r="140" fill="url(#coreGlow)" opacity="0.5" />
-        <ellipse
-          cx="180"
-          cy="180"
-          rx="132"
-          ry="48"
-          transform="rotate(-24 180 180)"
-          fill="none"
-          stroke="url(#ringGrad)"
-          strokeWidth="1.5"
-          opacity="0.85"
-        />
-        <ellipse
-          cx="180"
-          cy="180"
-          rx="116"
-          ry="42"
-          transform="rotate(34 180 180)"
-          fill="none"
-          stroke="#8B5CF6"
-          strokeWidth="1.25"
-          opacity="0.7"
-        />
-        <ellipse
-          cx="180"
-          cy="180"
-          rx="148"
-          ry="56"
-          transform="rotate(6 180 180)"
-          fill="none"
-          stroke="#AAB5C8"
-          strokeWidth="1"
-          opacity="0.45"
-        />
-        <polygon
-          points="180,104 242,144 242,216 180,256 118,216 118,144"
-          fill="#182338"
-          fillOpacity="0.7"
-          stroke="#54D6E8"
-          strokeWidth="1.5"
-        />
-        <polygon
-          points="180,136 214,180 180,224 146,180"
-          fill="#8B5CF6"
-          fillOpacity="0.55"
-          stroke="#B7A1FF"
-          strokeWidth="1.5"
-        />
-        <circle cx="292" cy="128" r="5" fill="#54D6E8" />
-        <circle cx="88" cy="224" r="4" fill="#B7A1FF" />
-      </svg>
-      <span className="mt-2 text-xs text-[#AAB5C8] tracking-wide">{caption}</span>
+      <div ref={mountRef} className="relative w-full h-full z-10" />
     </div>
   );
 }

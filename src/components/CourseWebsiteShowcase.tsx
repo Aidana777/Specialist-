@@ -76,6 +76,7 @@ interface CourseSiteLocale {
   weeksShort: string;
   lessonsShort: string;
   enrollHeading: string;
+  enrollNote: string;
   namePlaceholder: string;
   contactPlaceholder: string;
   enrollButton: string;
@@ -147,11 +148,12 @@ const COURSE_SITE_DATA: Record<Language, CourseSiteLocale> = {
     totalDurationLabel: 'Итого по выбранному плану:',
     weeksShort: 'нед.',
     lessonsShort: 'мод.',
-    enrollHeading: 'Демо-заявка на поток',
+    enrollHeading: 'Демо-форма заявки (локальное превью)',
+    enrollNote: 'Интерактивный макет без подключённого сервера: данные не отправляются.',
     namePlaceholder: 'Ваше имя',
     contactPlaceholder: 'Telegram или Email',
-    enrollButton: 'Сформировать заявку',
-    enrollSuccess: 'Маршрут сохранён в превью: менеджер свяжется по выбранным курсам.',
+    enrollButton: 'Проверить форму в превью',
+    enrollSuccess: 'Валидация пройдена локально в браузере (бэкенд-отправка не подключена).',
     demoNotice: 'Интерактивная демонстрация учебного веб-проекта',
     closeSyllabus: 'Свернуть',
     noResults: 'По вашему запросу курсы не найдены.',
@@ -259,7 +261,7 @@ const COURSE_SITE_DATA: Record<Language, CourseSiteLocale> = {
         durationWeeks: 3,
         lessonsCount: 3,
         title: 'AI-видео и визуальный сторителлинг',
-        subtitle: 'Сценарии, раскадровка, генерация сцен в Runway / Pika / Gen-2 и живая голосовая озвучка.',
+        subtitle: 'Сценарии, раскадровка, генерация сцен в Google Flow и живая голосовая озвучка.',
         outcome: 'Готовый презентационный видеоролик с синхронизированной озвучкой.',
         imageSrc: '/src/assets/images/course_video_story_cover_1796449528966.jpg',
         imageAlt: 'Студия видеомонтажа с раскадровкой на экране и контроллером',
@@ -342,11 +344,12 @@ const COURSE_SITE_DATA: Record<Language, CourseSiteLocale> = {
     totalDurationLabel: 'Selected track total:',
     weeksShort: 'wks',
     lessonsShort: 'mod.',
-    enrollHeading: 'Demo Cohort Request',
+    enrollHeading: 'Demo Form (Local UI Preview)',
+    enrollNote: 'Client-side preview only: data is not sent until a backend service is connected.',
     namePlaceholder: 'Your name',
     contactPlaceholder: 'Telegram or Email',
-    enrollButton: 'Save Demo Request',
-    enrollSuccess: 'Study route saved in preview: enrollment confirmation ready.',
+    enrollButton: 'Preview Validation',
+    enrollSuccess: 'Local validation passed inside preview (no backend server connected).',
     demoNotice: 'Interactive preview of the built course web project',
     closeSyllabus: 'Collapse',
     noResults: 'No courses match your current search or filter.',
@@ -454,7 +457,7 @@ const COURSE_SITE_DATA: Record<Language, CourseSiteLocale> = {
         durationWeeks: 3,
         lessonsCount: 3,
         title: 'AI Video Production & Storytelling',
-        subtitle: 'Storyboarding, generative scene direction with Runway / Pika / Gen-2, and expressive voice narration.',
+        subtitle: 'Storyboarding, generative scene direction with Google Flow, and expressive voice narration.',
         outcome: 'Multi-scene showcase film with synchronized pacing and subtitles.',
         imageSrc: '/src/assets/images/course_video_story_cover_1796449528966.jpg',
         imageAlt: 'Creative video editing monitor showing storyboard frames and tactile aluminum dial',
@@ -1154,9 +1157,13 @@ export function CourseWebsiteShowcase({ language }: CourseWebsiteShowcaseProps) 
                 <h5 className="text-sm font-semibold text-[#F5F7FC]">
                   {t.enrollHeading}
                 </h5>
+                <p className="text-[11px] leading-relaxed text-[#AAB5C8]">
+                  {t.enrollNote}
+                </p>
                 <input
                   type="text"
                   required
+                  aria-label={t.namePlaceholder}
                   value={learnerName}
                   onChange={(e) => setLearnerName(e.target.value)}
                   placeholder={t.namePlaceholder}
@@ -1165,6 +1172,7 @@ export function CourseWebsiteShowcase({ language }: CourseWebsiteShowcaseProps) 
                 <input
                   type="text"
                   required
+                  aria-label={t.contactPlaceholder}
                   value={learnerContact}
                   onChange={(e) => setLearnerContact(e.target.value)}
                   placeholder={t.contactPlaceholder}
@@ -1177,7 +1185,7 @@ export function CourseWebsiteShowcase({ language }: CourseWebsiteShowcaseProps) 
                   <span>{t.enrollButton}</span>
                 </button>
                 {enrolledNotice && (
-                  <p className="text-xs text-[#54D6E8] leading-relaxed">
+                  <p role="status" aria-live="polite" className="text-xs text-[#54D6E8] leading-relaxed">
                     {t.enrollSuccess}
                   </p>
                 )}

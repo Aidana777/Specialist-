@@ -59,12 +59,18 @@ export interface SpecTabExample {
 
 export interface PortfolioProject {
   id: ProjectId;
+  featured?: boolean;
   title: string;
   category: string;
+  role: string;
   status: string;
   shortDescription: string;
   fullDescription: string;
+  problem: string;
+  architecture: string;
   contribution: string;
+  constraints: string;
+  verifiableOutcome: string;
   tools: string[];
   toolsNote?: string;
   imageSrc: string;
@@ -123,13 +129,14 @@ export interface PortfolioLocaleContent {
   hero: {
     name: string;
     role: string;
+    pillars: [string, string];
+    stackSummary: string;
     headline: string;
     mission: string;
     description: string;
     primaryCta: string;
     resumeCta: string;
     resumeNote: string;
-    secondaryCta: string;
     sceneLabel: string;
     sceneFallbackCaption: string;
   };
@@ -159,9 +166,16 @@ export interface PortfolioLocaleContent {
   portfolio: {
     title: string;
     subtitle: string;
+    featuredLabel: string;
+    practiceLabel: string;
     viewDetailsLabel: string;
     openSiteLabel: string;
+    roleLabel: string;
+    problemLabel: string;
+    architectureLabel: string;
     contributionLabel: string;
+    constraintsLabel: string;
+    outcomeLabel: string;
     toolsLabel: string;
     statusLabel: string;
     interactiveLabel: string;
@@ -195,9 +209,9 @@ export interface PortfolioLocaleContent {
 export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
   ru: {
     meta: {
-      title: 'Айдана Ниязалиева — AI Specialist & Front-end Developer',
+      title: 'Айдана Ниязалиева — Front-end Engineering & Applied AI',
       description:
-        'Портфолио Айданы Ниязалиевой: искусственный интеллект, Front-end разработка, AI Skills, аудит документов и цифровые проекты.',
+        'Портфолио Айданы Ниязалиевой: Front-end разработка (React, Angular, TypeScript) и Applied AI (AI Skills, аудит документов, Deep Research).',
     },
     header: {
       brand: 'AIDANA',
@@ -215,19 +229,20 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
     },
     hero: {
       name: 'Айдана Ниязалиева',
-      role: 'AI Specialist · Front-end Developer',
+      role: 'Front-end Engineering · Applied AI',
+      pillars: ['Front-end Engineering', 'Applied AI'],
+      stackSummary: 'React · Angular · TypeScript · AI Skills · Document Audit · Deep Research',
       headline:
-        'Создаю цифровые решения на стыке искусственного интеллекта и Front-end разработки',
+        'Создаю надёжные веб-интерфейсы и прикладные AI-процессы для продуктовых команд',
       mission:
-        'Соединяю искусственный интеллект, веб-разработку и креативный подход, чтобы превращать идеи в полезные цифровые решения.',
+        'Объединяю Front-end разработку на React/Angular и практическое применение ИИ: от адаптивных интерфейсов до аудита документов и AI Skills.',
       description:
-        'Работаю с AI-инструментами, анализирую информацию и документы, создаю цифровой контент и разрабатываю удобные веб-интерфейсы. Постоянно изучаю новые технологии и применяю знания на практике.',
+        'Фокус на понятном пользовательском опыте, аккуратном коде и проверяемых сценариях работы с документами и исследованиями.',
       primaryCta: 'Посмотреть проекты',
       resumeCta: 'Скачать резюме (PDF)',
       resumeNote: 'Доступно резюме на русском языке',
-      secondaryCta: 'Связаться со мной',
-      sceneLabel: 'Интерактивная 3D-композиция: AI, код и креативность',
-      sceneFallbackCaption: 'Абстрактная 3D-композиция',
+      sceneLabel: 'Интерактивная 3D-композиция: Front-end разработка и Applied AI',
+      sceneFallbackCaption: 'Front-end Engineering · Applied AI',
     },
     about: {
       title: 'Обо мне',
@@ -397,57 +412,178 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
       ],
     },
     portfolio: {
-      title: 'Портфолио',
+      title: 'Портфолио и разбор кейсов',
       subtitle:
-        'Семь практических кейсов и демонстраций для работодателей и заказчиков: нажмите на любую карточку, чтобы посмотреть видео с озвучкой, аудит документации, AI Skills, Deep Research и UI-работы.',
+        'Ключевые живые проекты и интерактивные демонстрации с ролью, задачей, архитектурным решением, ограничениями и проверяемым результатом.',
+      featuredLabel: 'Приоритетный кейс',
+      practiceLabel: 'Практический разбор',
       viewDetailsLabel: 'Разбор кейса',
       openSiteLabel: 'Открыть сайт',
-      contributionLabel: 'Что сделано',
-      toolsLabel: 'Инструменты и стек',
-      statusLabel: 'Формат',
+      roleLabel: 'Роль',
+      problemLabel: 'Задача',
+      architectureLabel: 'Решение и архитектура',
+      contributionLabel: 'Личный вклад',
+      constraintsLabel: 'Ограничения и границы',
+      outcomeLabel: 'Проверяемый результат',
+      toolsLabel: 'Стек и инструменты',
+      statusLabel: 'Статус',
       interactiveLabel: 'Наглядная демонстрация',
       closeModalLabel: 'Закрыть окно проекта',
       projects: [
         {
-          id: 'custom-ai-video',
-          title: 'Видео-визитка с озвучкой: «AI + Front-end в действии»',
-          category: 'AI Video · Озвучка · Storytelling',
-          status: 'Ролик ~25–30 сек · Google Flow',
+          id: 'custom-website',
+          featured: true,
+          title: 'Собственный веб-проект: платформа курсов (Cheksiz AI)',
+          category: 'Front-end · Курсы · Desktop / Tablet / Mobile',
+          role: 'Front-end Developer · UI/UX Architect',
+          status: 'Живой сайт + интерактивный разбор',
           shortDescription:
-            'Динамичный 25-секундный видеоролик о моей работе: непрерывное движение камеры, детализированные сцены, анимированная графика и единая живая озвучка.',
+            'Образовательная платформа по ИИ и Front-end: подбор цели, фильтрация каталога, трекер модулей, конструктор учебного плана и адаптация под три экрана.',
           fullDescription:
-            'Цельный динамичный мини-ролик длительностью ~25–30 секунд без пауз и склеек: 12 высокодетализированных кадров с кинематографическим параллаксом, плавными наездами камеры, живой векторной графикой и единой выразительной голосовой дорожкой.',
+            'Действующий веб-проект о курсах «Cheksiz Academy» (доступен по внешней ссылке) и встроенная интерактивная демонстрация внутри портфолио. Можно открыть сам опубликованный сайт либо проверить адаптацию между Desktop (1280px), планшетной (768px) и мобильной (375px) версиями прямо здесь.',
+          problem:
+            'Показать структурированную подачу курсов с разными сценариями входа (новичок, специалист, команда) без перегрузки первого экрана.',
+          architecture:
+            'Компонентная архитектура на React + TypeScript + Tailwind CSS: локализованные данные курсов, реактивный поиск и фильтрация, переключатель брейкпоинтов 1280/768/375 px.',
           contribution:
-            'Сценарий showreel-ролика на 25–30 секунд, подбор и режиссура 12 детализированных сцен, многослойная анимация титров и синхронизация единой озвучки.',
-          tools: ['Google Flow'],
-          imageSrc: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
-          imageAlt: 'Айдана Ниязалиева — AI Specialist и Front-end Developer, видео-визитка',
-          videoScenes: [
-            '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
-            '/src/assets/images/video_frame_creative_desk_1796449033338.jpg',
-            '/src/assets/images/reel_scene_research_data_1796450898867.jpg',
-            '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
-            '/src/assets/images/reel_scene_doc_audit_1796450900173.jpg',
-            '/src/assets/images/photo_doc_audit_real_1796448366034.jpg',
-            '/src/assets/images/reel_scene_ai_brain_1796450899855.jpg',
-            '/src/assets/images/course_ai_skills_cover_1796449527157.jpg',
-            '/src/assets/images/reel_scene_frontend_motion_1796450901652.jpg',
-            '/src/assets/images/photo_frontend_workspace_1796448367491.jpg',
-            '/src/assets/images/reel_scene_global_finale_1796450900673.jpg',
-            '/src/assets/images/video_frame_korea_stage_1796449032927.jpg',
+            'Проектирование структуры платформы курсов, UI-дизайн, адаптивные сетки, интерактивный трекер прогресса и конструктор плана обучения.',
+          constraints:
+            'Форма заявки в демонстрации работает только локально (без подключённого backend-обработчика); исходный репозиторий закрыт.',
+          verifiableOutcome:
+            'Опубликованный сайт lime-course-compass.lovable.app и встроенное рабочее превью с проверкой брейкпоинтов и локальной валидации.',
+          tools: ['React', 'TypeScript', 'Tailwind CSS', 'Tablet & Mobile UX'],
+          demoUrl: 'https://lime-course-compass.lovable.app/',
+          imageSrc: '/src/assets/images/course_frontend_cover_1796449527875.jpg',
+          imageAlt: 'Синхронизированный адаптивный интерфейс сайта курсов на мониторе, планшете и смартфоне',
+          websitePreview: true,
+          workBreakdown: [
+            {
+              step: '01',
+              title: 'Архитектура и сценарий обучения',
+              detail:
+                'Продумана структура платформы курсов «Cheksiz Academy»: от выбора личной цели обучения и живого поиска до изучения модулей каждого курса и формирования персонального учебного плана.',
+            },
+            {
+              step: '02',
+              title: 'Креативный и эффективный UI-дизайн',
+              detail:
+                'Использована контрастная тёмная палитра с голубыми и фиолетовыми акцентами, чёткая иерархия карточек без визуального шума, тематические обложки и табличные цифры для сроков и прогресса.',
+            },
+            {
+              step: '03',
+              title: 'Интерактивный функционал',
+              detail:
+                'Реализованы выбор цели (подсвечивает подходящие курсы), поиск по ключевым словам, фильтрация по 4 направлениям, отметка выполненных модулей с живым прогресс-баром и конструктор учебного плана.',
+            },
+            {
+              step: '04',
+              title: 'Планшетная и мобильная адаптация',
+              detail:
+                'Встроено переключение брейкпоинтов прямо в окне: Desktop (1280px), Планшет 768px и Mobile 375px с выдвижным меню-drawer.',
+            },
+          ],
+          specTabs: [
+            {
+              id: 'architecture',
+              label: 'Реализованные разделы сайта',
+              summary: 'Логика от первого экрана до сборки персонального маршрута обучения.',
+              highlights: [
+                'Шапка с адаптивной навигацией, счётчиком сохранённых курсов и мобильным меню.',
+                'Hero-блок с интерактивным выбором цели («Старт в профессии», «Усилить навыки ИИ», «Для команды»).',
+                'Каталог из 4 практических курсов с мгновенной фильтрацией и поиском.',
+              ],
+            },
+            {
+              id: 'responsive',
+              label: 'Брейкпоинты: Desktop · Tablet · Mobile',
+              summary: 'Проверенные макеты для широких экранов, планшетов 768px и смартфонов 375px.',
+              highlights: [
+                'Desktop (1280px): 2-зонный Hero (7+5 колонок), 2-колоночный план и развёрнутая навигация.',
+                'Tablet (768px): адаптивная 2-колоночная сетка курсов и сбалансированные отступы без переноса кнопок.',
+                'Mobile (375px): одноколоночная вёрстка, выпадающее меню-drawer и крупные кликабельные зоны ≥40px.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'cheksyz-jewelry',
+          featured: true,
+          title: 'Cheksyz Jewelry',
+          category: 'Front-end · UI/UX · Интернет-магазин',
+          role: 'Front-end Developer · UI/UX Designer',
+          status: 'Живой сайт · Live',
+          shortDescription:
+            'Двуязычный интернет-магазин украшений в эстетике Light Premium Minimalism — каталог, поиск, фильтры и карточка товара.',
+          fullDescription:
+            'Двуязычный интернет-магазин украшений в стиле Light Premium Minimalism, воплощённый в работающем веб-приложении. Охватывает архитектуру страниц, каталог, поиск, фильтры, карточку товара, корзину, избранное и плавный пользовательский путь.',
+          problem:
+            'Организовать каталог с несколькими фильтрами (металл, категория, коллекция, цена) и двуязычный интерфейс RU/EN без визуального шума.',
+          architecture:
+            'Модульное SPA-приложение на Angular + TypeScript + SCSS с единой моделью состояния корзины и избранного при смене языка.',
+          contribution:
+            'Проектирование UI/UX-структуры, сценариев покупки, информационной иерархии каталога и визуальной реализации магазина.',
+          constraints:
+            'Демонстрационная витрина без подключения реального платёжного шлюза; исходный репозиторий приватный.',
+          verifiableOutcome:
+            'Работающий сайт aura-alpha-rose.vercel.app с фильтрацией каталога, карточками товаров, корзиной и переключением RU/EN.',
+          tools: ['Angular', 'TypeScript', 'SCSS'],
+          demoUrl: 'https://aura-alpha-rose.vercel.app/',
+          imageSrc: '/src/assets/images/project_cheksyz_jewelry_1796447963089.jpg',
+          imageAlt: 'Минималистичная презентация ювелирных украшений на светлом камне',
+          specTabs: [
+            {
+              id: 'catalog',
+              label: 'Каталог и фильтры',
+              summary: 'Удобный подбор украшений без визуального перегруза.',
+              highlights: [
+                'Фильтрация по категории, металлу, коллекции и ценовому диапазону.',
+                'Мгновенная сортировка по популярности, новизне и стоимости.',
+                'Живой поиск по названию и артикулу с сохранением выбранного языка.',
+              ],
+            },
+            {
+              id: 'product',
+              label: 'Карточка и избранное',
+              summary: 'Фокус на деталях изделия и комфортном выборе размера.',
+              highlights: [
+                'Галерея крупных ракурсов, состав материалов и подсказка по размеру.',
+                'Добавление в избранное в один клик с сохранением состояния.',
+                'Блок сопутствующих изделий из той же коллекции.',
+              ],
+            },
+            {
+              id: 'ux',
+              label: 'Двуязычный UX',
+              summary: 'Единая логика переключения RU/EN на всех экранах.',
+              highlights: [
+                'Сохранение корзины и избранного при смене языка интерфейса.',
+                'Адаптивная сетка от узких смартфонов (375px) до широких мониторов.',
+                'Светлая палитра с акцентом на натуральные материалы и воздух.',
+              ],
+            },
           ],
         },
         {
           id: 'doc-audit-examples',
+          featured: true,
           title: 'AI-аудит и проверка документов (4 кейса)',
-          category: 'AI Document Audit · Аналитика',
-          status: 'Примеры на тестовых данных',
+          category: 'Applied AI · Документация · Аналитика',
+          role: 'AI Specialist · Document Auditor',
+          status: 'Интерактивный разбор · Тестовые данные',
           shortDescription:
-            'Реалистичные демонстрационные разборы договоров, технических заданий, регламентов и смет с поиском скрытых рисков и ошибок.',
+            'Четыре демонстрационных разбора договоров, технических заданий, регламентов и смет с поиском скрытых противоречий и ошибок расчёта.',
           fullDescription:
             'Четыре наглядных примера работы с документацией на вымышленных тестовых данных. Показывают, как я применяю ИИ и критическое мышление для проверки логических противоречий, сроков, расчётов и прав доступа до подписания или передачи в разработку.',
+          problem:
+            'Снизить риск пропуска противоречий в сроках, ролях доступа и сметах при ручной проверке разнородных документов.',
+          architecture:
+            'Структурированная матрица сверки (срок / единицы измерения / права / математика) с выводом конкретных несоответствий и рекомендаций для руководителя.',
           contribution:
-            'Проектирование матрицы проверки документов, формулировка правил выявления конфликтов и подготовка кратких выводов для руководителя.',
+            'Проектирование матрицы проверки документов, формулировка правил выявления конфликтов и подготовка кратких выводов.',
+          constraints:
+            'Все 4 документа в разборе — модельные тестовые примеры для безопасной публичной демонстрации методики без раскрытия NDA-материалов.',
+          verifiableOutcome:
+            'Интерактивный переключатель 4 кейсов в модальном окне с исходным фрагментом, списком противоречий и итоговым выводом.',
           tools: ['AI Document Audit', 'Deep Research', 'Чек-листы рисков'],
           imageSrc: '/src/assets/images/photo_doc_audit_real_1796448366034.jpg',
           imageAlt: 'Рабочий стол аналитика с печатными договорами, ручкой и ноутбуком',
@@ -455,7 +591,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             {
               id: 'contract',
               label: '1 · Договор поставки',
-              documentType: 'Договор № 042-Т (вымышленная компания «Альфа-Тех»)',
+              documentType: 'Договор № 042-Т (тестовая компания «Альфа-Тех»)',
               sampleDataBadge: 'Тестовые данные',
               inputExcerpt:
                 'П. 3.2: «Оплата производится в течение 15 банковских дней с даты подписания акта». П. 7.1: «Неустойка начисляется с 6-го календарного дня после отгрузки товара».',
@@ -511,16 +647,64 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           ],
         },
         {
+          id: 'custom-ai-video',
+          featured: true,
+          title: 'Видео-визитка с озвучкой: «AI + Front-end в действии»',
+          category: 'Applied AI · Озвучка · Canvas Video',
+          role: 'AI Content Director · Front-end Motion',
+          status: 'Ролик ~22 сек · Интерактивный плеер',
+          shortDescription:
+            'Динамичный презентационный видеоролик с голосовой озвучкой: плавное движение камеры по 12 сценам, синхронизированные субтитры и плеер.',
+          fullDescription:
+            'Цельный динамичный мини-ролик с 12 сценами, кинематографическим параллаксом, векторной графикой на HTML5 Canvas и синхронизированной голосовой дорожкой RU/EN с перемоткой и выбором глав.',
+          problem:
+            'Собрать короткую самопрезентацию с гарантированным воспроизведением звука на мобильных, планшетных и десктопных браузерах.',
+          architecture:
+            'HTML5 Canvas 2D рендер-пайплайн (6 сюжетных глав, 12 кадров) синхронизирован по времени с предгенерированным PCM WAV через нативный DOM HTMLAudioElement.',
+          contribution:
+            'Сценарий showreel-ролика на RU/EN, режиссура 12 сцен, графика на Canvas и отладка надёжной синхронизации звука.',
+          constraints:
+            'Предгенерированный статический аудиофайл работает даже без backend; живая доозвучка глав по /api/voiceover требует серверного GEMINI_API_KEY.',
+          verifiableOutcome:
+            'Воспроизводимый видеоплеер с таймкодом, субтитрами, перемоткой и аудиодорожкой в RU и EN.',
+          tools: ['Google Flow'],
+          imageSrc: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+          imageAlt: 'Айдана Ниязалиева — AI Specialist и Front-end Developer, видео-визитка',
+          videoScenes: [
+            '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+            '/src/assets/images/video_frame_creative_desk_1796449033338.jpg',
+            '/src/assets/images/reel_scene_research_data_1796450898867.jpg',
+            '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
+            '/src/assets/images/reel_scene_doc_audit_1796450900173.jpg',
+            '/src/assets/images/photo_doc_audit_real_1796448366034.jpg',
+            '/src/assets/images/reel_scene_ai_brain_1796450899855.jpg',
+            '/src/assets/images/course_ai_skills_cover_1796449527157.jpg',
+            '/src/assets/images/reel_scene_frontend_motion_1796450901652.jpg',
+            '/src/assets/images/photo_frontend_workspace_1796448367491.jpg',
+            '/src/assets/images/reel_scene_global_finale_1796450900673.jpg',
+            '/src/assets/images/video_frame_korea_stage_1796449032927.jpg',
+          ],
+        },
+        {
           id: 'custom-ai-skill',
           title: 'AI Skills и «Мозг ИИ отдела»',
-          category: 'AI Skills · Prompt Engineering · Автоматизация',
-          status: '3 примера готовых скиллов',
+          category: 'Applied AI · Prompt Engineering · Процессы',
+          role: 'AI Specialist · Prompt Architect',
+          status: '3 примера скиллов · Демо-шаблоны',
           shortDescription:
-            'Настроенные скиллы для команды: от превращения коротких заметок в чёткое ТЗ до базы знаний отдела для быстрых ответов сотрудникам.',
+            'Настроенные скиллы для команды: от превращения заметок в структуру ТЗ до ассистента по внутренним регламентам.',
           fullDescription:
             'Три практических примера проектирования AI Skills: я задаю системную роль, строгие ограничения (не додумывать факты), пошаговый алгоритм проверки и единый формат результата.',
+          problem:
+            'Обычные запросы к ИИ без строгих правил приводят к разбросу формата и выдумыванию несуществующих регламентов.',
+          architecture:
+            'Шаблоны системных инструкций со строгим grounding (ссылка на пункт документа или честный отказ) и фиксированной структурой вывода.',
           contribution:
-            'Архитектура системных промптов, настройка «Мозга ИИ отдела» под регламенты и тестирование воспроизводимости ответов.',
+            'Архитектура системных промптов, настройка правил «Мозга ИИ отдела» и тестирование сценариев.',
+          constraints:
+            'В портфолио показаны воспроизводимые шаблоны промптов на модельных сценариях без подключения корпоративного Bitrix API.',
+          verifiableOutcome:
+            'Три интерактивных примера скиллов с ролевой инструкцией, входным запросом и структурированным результатом.',
           tools: ['AI Skills', 'Department AI Brain', 'Structured Output'],
           imageSrc: '/src/assets/images/project_ai_skill_1796447963883.jpg',
           imageAlt: 'Схема узлов конвейера AI Skill и маршрутизации данных',
@@ -569,14 +753,23 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
         {
           id: 'deep-research-case',
           title: 'Deep Research: сравнительный анализ для бизнеса',
-          category: 'Deep Research · Аналитика рынка',
-          status: 'Пример исследования (тестовые данные)',
+          category: 'Applied AI · Deep Research · Аналитика',
+          role: 'AI Research Analyst',
+          status: 'Пример методики · Модельные данные',
           shortDescription:
-            'Структурированный поиск, проверка источников и сводная матрица выбора инструментов для экономии времени руководителя.',
+            'Структурированный поиск, перекрёстная проверка источников и сводная матрица выбора инструментов для руководителя.',
           fullDescription:
             'Демонстрация навыка Deep Research: вместо десятка разрозненных ссылок руководитель получает проверенную сводку с критериями, плюсами, ограничениями и конкретной рекомендацией под бюджет и задачи команды (пример подготовлен на модельных данных).',
+          problem:
+            'Отсечь рекламные заявления при выборе рабочих инструментов и свести ключевые ограничения в наглядную матрицу.',
+          architecture:
+            'Трёхэтапный пайплайн: фиксация критериев → сравнительная матрица с проверкой фактов → краткий план пилота на 2 недели.',
           contribution:
-            'Формирование критериев оценки, перекрёстная проверка фактов по первоисточникам и оформление итоговой матрицы выбора.',
+            'Формирование критериев оценки, перекрёстная проверка фактов по первоисточникам и оформление итоговой матрицы.',
+          constraints:
+            'Модельный исследовательский пример без закрытой клиентской телеметрии.',
+          verifiableOutcome:
+            'Три структурированные вкладки отчёта от критериев до итоговой рекомендации для руководителя.',
           tools: ['Deep Research', 'Fact-Checking', 'Аналитические отчёты'],
           imageSrc: '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
           imageAlt: 'Аналитический отчёт и сравнительная матрица конкурентов на планшете',
@@ -616,13 +809,22 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           id: 'frontend-ui-showcase',
           title: 'Front-end разработка и улучшение интерфейсов',
           category: 'Front-end · React · Angular · UI',
-          status: 'Практика разработки',
+          role: 'Front-end Developer',
+          status: 'Инженерная практика · 2022–н.в.',
           shortDescription:
-            'Улучшение существующего кода, адаптивная вёрстка, модульные компоненты и аккуратная работа с REST API и Git.',
+            'Рефакторинг существующего кода, адаптивная вёрстка, модульные компоненты, клавиатурная доступность и работа с REST API.',
           fullDescription:
             'Кейс отражает мой практический опыт во Front-end: приведение разрозненного интерфейса к единой дизайн-системе, устранение проблем адаптивности на мобильных экранах, оптимизация рендера и интеграция данных по REST API.',
+          problem:
+            'Устранение поломок вёрстки на узких экранах (375px), дублирования кода и отсутствия состояний загрузки/ошибок API.',
+          architecture:
+            'Выделение переиспользуемых компонентов, строгая типизация TypeScript, разделение текстовых локалей от логики и обработка edge-states.',
           contribution:
             'Рефакторинг HTML/CSS/JS и React/Angular-компонентов, настройка адаптивных сеток и проверка доступности с клавиатуры.',
+          constraints:
+            'Обобщённый разбор коммерческих и учебных задач под NDA без публикации закрытого кода заказчиков.',
+          verifiableOutcome:
+            'Воспроизводимый чек-лист инженерных стандартов, применённый в том числе в коде этого портфолио.',
           tools: ['React', 'Angular', 'TypeScript', 'Tailwind / SCSS', 'REST API', 'Git'],
           imageSrc: '/src/assets/images/photo_frontend_workspace_1796448367491.jpg',
           imageAlt: 'Рабочее место Front-end разработчика с широкоформатным монитором с кодом',
@@ -653,125 +855,6 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
               highlights: [
                 'Обработка состояний загрузки, пустого списка и ошибок сети без зависания экрана.',
                 'Корректная типизация данных в TypeScript и защита от отсутствующих полей.',
-              ],
-            },
-          ],
-        },
-        {
-          id: 'cheksyz-jewelry',
-          title: 'Cheksyz Jewelry',
-          category: 'Front-end · UI/UX · Интернет-магазин',
-          status: 'Живой сайт · Live',
-          shortDescription:
-            'Двуязычный интернет-магазин украшений в эстетике Light Premium Minimalism — каталог, поиск, фильтры и карточка товара.',
-          fullDescription:
-            'Двуязычный интернет-магазин украшений в стиле Light Premium Minimalism, воплощённый в работающем веб-приложении. Охватывает архитектуру страниц, каталог, поиск, фильтры, карточку товара, корзину, избранное и плавный пользовательский путь.',
-          contribution:
-            'Проектирование UI/UX-структуры, сценариев покупки, информационной иерархии каталога и визуальной реализации магазина.',
-          tools: ['Angular', 'TypeScript', 'SCSS'],
-          demoUrl: 'https://aura-alpha-rose.vercel.app/',
-          imageSrc: '/src/assets/images/project_cheksyz_jewelry_1796447963089.jpg',
-          imageAlt: 'Минималистичная презентация ювелирных украшений на светлом камне',
-          specTabs: [
-            {
-              id: 'catalog',
-              label: 'Каталог и фильтры',
-              summary: 'Удобный подбор украшений без визуального перегруза.',
-              highlights: [
-                'Фильтрация по категории, металлу, коллекции и ценовому диапазону.',
-                'Мгновенная сортировка по популярности, новизне и стоимости.',
-                'Живой поиск по названию и артикулу с сохранением выбранного языка.',
-              ],
-            },
-            {
-              id: 'product',
-              label: 'Карточка и избранное',
-              summary: 'Фокус на деталях изделия и комфортном выборе размера.',
-              highlights: [
-                'Галерея крупных ракурсов, состав материалов и подсказка по размеру.',
-                'Добавление в избранное в один клик с сохранением состояния.',
-                'Блок сопутствующих изделий из той же коллекции.',
-              ],
-            },
-            {
-              id: 'ux',
-              label: 'Двуязычный UX',
-              summary: 'Единая логика переключения RU/EN на всех экранах.',
-              highlights: [
-                'Сохранение корзины и избранного при смене языка интерфейса.',
-                'Адаптивная сетка от узких смартфонов (375px) до широких мониторов.',
-                'Светлая палитра с акцентом на натуральные материалы и воздух.',
-              ],
-            },
-          ],
-        },
-        {
-          id: 'custom-website',
-          title: 'Собственный веб-проект: платформа курсов (Cheksiz AI)',
-          category: 'Front-end · Курсы · Desktop / Tablet / Mobile',
-          status: 'Живой сайт + интерактивный разбор',
-          shortDescription:
-            'Креативный сайт об образовательных курсах по ИИ, аудиту и Front-end: живой каталог, подбор цели, трекер программы, конструктор учебного плана и адаптив под Desktop, планшет и смартфон.',
-          fullDescription:
-            'Действующий веб-проект о курсах «Cheksiz Academy» (доступен по внешней ссылке) и встроенная интерактивная демонстрация внутри портфолио. Можно открыть сам опубликованный сайт либо проверить адаптацию между Desktop (1280px), планшетной (768px) и мобильной (375px) версиями прямо здесь.',
-          contribution:
-            'Проектирование структуры платформы курсов, креативный дизайн, адаптивные сетки (Desktop / Tablet / Mobile), интерактивный поиск, фильтрация, трекер прогресса и конструктор плана обучения.',
-          tools: ['React', 'TypeScript', 'Tailwind CSS', 'Tablet & Mobile UX', 'Interactive UI'],
-          demoUrl: 'https://lime-course-compass.lovable.app/',
-          imageSrc: '/src/assets/images/course_frontend_cover_1796449527875.jpg',
-          imageAlt: 'Синхронизированный адаптивный интерфейс сайта курсов на мониторе, планшете и смартфоне',
-          websitePreview: true,
-          workBreakdown: [
-            {
-              step: '01',
-              title: 'Архитектура и сценарий обучения',
-              detail:
-                'Продумана структура платформы курсов «Cheksiz Academy»: от выбора личной цели обучения и живого поиска до изучения модулей каждого курса и формирования персонального учебного плана.',
-            },
-            {
-              step: '02',
-              title: 'Креативный и эффективный UI-дизайн',
-              detail:
-                'Использована контрастная тёмная палитра с голубыми и фиолетовыми акцентами, чёткая иерархия карточек без визуального шума, тематические обложки и табличные цифры для сроков и прогресса.',
-            },
-            {
-              step: '03',
-              title: 'Интерактивный функционал',
-              detail:
-                'Реализованы выбор цели (подсвечивает подходящие курсы), поиск по ключевым словам, фильтрация по 4 направлениям, отметка выполненных модулей с живым прогресс-баром, конструктор учебного плана и форма демо-заявки.',
-            },
-            {
-              step: '04',
-              title: 'Планшетная и мобильная адаптация',
-              detail:
-                'Встроено переключение брейкпоинтов прямо в окне: Desktop (2–3 колонки и полная навигация), Планшет 768px (перестройка сетки в 2 колонки и компактное меню) и Mobile 375px (одна колонка и выдвижное бургер-меню).',
-            },
-            {
-              step: '05',
-              title: 'Доступность и качество кода',
-              detail:
-                'Семантическая разметка, видимые состояния фокуса, защита от горизонтального переполнения на узких экранах и строгая типизация данных курсов в TypeScript.',
-            },
-          ],
-          specTabs: [
-            {
-              id: 'architecture',
-              label: 'Реализованные разделы сайта',
-              summary: 'Логика от первого экрана до записи на выбранный маршрут обучения.',
-              highlights: [
-                'Шапка с адаптивной навигацией, счётчиком сохранённых курсов и мобильным меню.',
-                'Hero-блок с интерактивным выбором цели («Старт в профессии», «Усилить навыки ИИ», «Для команды»).',
-                'Каталог из 4 практических курсов с мгновенной фильтрацией и поиском.',
-              ],
-            },
-            {
-              id: 'responsive',
-              label: 'Брейкпоинты: Desktop · Tablet · Mobile',
-              summary: 'Проверенные макеты для широких экранов, планшетов 768px и смартфонов 375px.',
-              highlights: [
-                'Desktop (1280px): 2-зонный Hero (7+5 колонок), 2-колоночный план и развёрнутая навигация.',
-                'Tablet (768px): адаптивная 2-колоночная сетка курсов и сбалансированные отступы без переноса кнопок.',
-                'Mobile (375px): одноколоночная вёрстка, выпадающее меню-drawer и крупные кликабельные зоны ≥40px.',
               ],
             },
           ],
@@ -925,9 +1008,9 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
   },
   en: {
     meta: {
-      title: 'Aidana Niyazalieva — AI Specialist & Front-end Developer',
+      title: 'Aidana Niyazalieva — Front-end Engineering & Applied AI',
       description:
-        'Portfolio of Aidana Niyazalieva: Artificial Intelligence, Front-end Development, AI Skills, Document Audit, and Digital Projects.',
+        'Portfolio of Aidana Niyazalieva: Front-end Engineering (React, Angular, TypeScript) and Applied AI (AI Skills, Document Audit, Deep Research).',
     },
     header: {
       brand: 'AIDANA',
@@ -945,19 +1028,20 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
     },
     hero: {
       name: 'Aidana Niyazalieva',
-      role: 'AI Specialist · Front-end Developer',
+      role: 'Front-end Engineering · Applied AI',
+      pillars: ['Front-end Engineering', 'Applied AI'],
+      stackSummary: 'React · Angular · TypeScript · AI Skills · Document Audit · Deep Research',
       headline:
-        'Building digital solutions at the intersection of Artificial Intelligence and Front-end Development',
+        'Building reliable web interfaces and applied AI workflows for product teams',
       mission:
-        'Combining artificial intelligence, web development, and creative thinking to turn ideas into practical digital solutions.',
+        'Combining Front-end Engineering in React/Angular with Applied AI: responsive interfaces, document auditing, and repeatable AI Skills.',
       description:
-        'I work with AI tools, analyze information and documents, produce digital content, and build user-friendly web interfaces. Continuously learning new technologies and applying them in practice.',
+        'Focused on accessible user experience, clean TypeScript code, and verifiable analytical workflows.',
       primaryCta: 'View Projects',
       resumeCta: 'Download Resume (RU PDF)',
       resumeNote: 'Currently available in Russian (PDF)',
-      secondaryCta: 'Contact Me',
-      sceneLabel: 'Interactive 3D composition symbolizing AI, code, and creativity',
-      sceneFallbackCaption: 'Abstract 3D Composition',
+      sceneLabel: 'Interactive 3D composition representing Front-end Engineering and Applied AI',
+      sceneFallbackCaption: 'Front-end Engineering · Applied AI',
     },
     about: {
       title: 'About Me',
@@ -1127,57 +1211,178 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
       ],
     },
     portfolio: {
-      title: 'Portfolio',
+      title: 'Portfolio & Case Studies',
       subtitle:
-        'Seven practical showcases for employers and clients: click any card to watch the voiced AI showcase film, explore document audit examples, AI Skills, Deep Research, and Front-end work.',
+        'Featured live builds and interactive case studies detailing role, problem, architecture, explicit constraints, and verifiable outputs.',
+      featuredLabel: 'Featured Case Study',
+      practiceLabel: 'Practice Breakdown',
       viewDetailsLabel: 'Case details',
       openSiteLabel: 'Open site',
-      contributionLabel: 'What was done',
-      toolsLabel: 'Tools & Stack',
-      statusLabel: 'Format',
+      roleLabel: 'Role',
+      problemLabel: 'Problem',
+      architectureLabel: 'Solution & Architecture',
+      contributionLabel: 'Personal Contribution',
+      constraintsLabel: 'Scope & Constraints',
+      outcomeLabel: 'Verifiable Outcome',
+      toolsLabel: 'Stack & Tools',
+      statusLabel: 'Status',
       interactiveLabel: 'Visual Showcase',
       closeModalLabel: 'Close project details',
       projects: [
         {
-          id: 'custom-ai-video',
-          title: 'Voiced AI Showcase Film: "AI + Front-end in Action"',
-          category: 'AI Video · Voiceover · Storytelling',
-          status: '~25–30s Showreel · Google Flow',
+          id: 'custom-website',
+          featured: true,
+          title: 'Custom Web Project: Courses Platform (Cheksiz AI)',
+          category: 'Front-end · Courses · Desktop / Tablet / Mobile',
+          role: 'Front-end Developer · UI/UX Architect',
+          status: 'Live Website + Interactive Breakdown',
           shortDescription:
-            'A cohesive 25-second motion showreel: continuous camera push, hyper-detailed cinematic frames, kinetic graphics, and one uninterrupted human voiceover.',
+            'A creative courses platform for AI, Document Audit, and Front-end: goal selector, catalog filters, module tracker, study-plan builder, and adaptive views.',
           fullDescription:
-            'A seamless ~25–30 second showcase film moving like an edited commercial reel: 12 hyper-detailed keyframes with parallax depth, optical slide-push transitions, kinetic typography overlays, and one continuous expressive voiceover track.',
+            'Live deployed courses web project ("Cheksiz Academy") alongside an interactive embedded preview inside this portfolio. Visit the live deployed site directly or test Desktop (1280px), Tablet (768px), and Mobile (375px) responsive modes right here.',
+          problem:
+            'Present multi-track AI and Front-end training for distinct learner personas without overwhelming the catalog view.',
+          architecture:
+            'React + TypeScript + Tailwind CSS component system with localized schemas, live keyword/category filtering, and interactive 1280/768/375px viewport switching.',
           contribution:
-            '25–30s showreel script pacing, 12 detailed keyframe direction, layered kinetic canvas graphics, and single-track voiceover synchronization.',
-          tools: ['Google Flow'],
-          imageSrc: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
-          imageAlt: 'Aidana Niyazalieva — AI Specialist & Front-end Developer showreel',
-          videoScenes: [
-            '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
-            '/src/assets/images/video_frame_creative_desk_1796449033338.jpg',
-            '/src/assets/images/reel_scene_research_data_1796450898867.jpg',
-            '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
-            '/src/assets/images/reel_scene_doc_audit_1796450900173.jpg',
-            '/src/assets/images/photo_doc_audit_real_1796448366034.jpg',
-            '/src/assets/images/reel_scene_ai_brain_1796450899855.jpg',
-            '/src/assets/images/course_ai_skills_cover_1796449527157.jpg',
-            '/src/assets/images/reel_scene_frontend_motion_1796450901652.jpg',
-            '/src/assets/images/photo_frontend_workspace_1796448367491.jpg',
-            '/src/assets/images/reel_scene_global_finale_1796450900673.jpg',
-            '/src/assets/images/video_frame_korea_stage_1796449032927.jpg',
+            'Course platform information architecture, creative dark-editorial UI design, multi-breakpoint layout, module completion tracker, and study plan builder.',
+          constraints:
+            'The enrollment form inside the embedded preview runs client-side validation only (no backend connected); source repository is private.',
+          verifiableOutcome:
+            'Live deployed app at lime-course-compass.lovable.app plus a playable multi-breakpoint showcase inside this portfolio.',
+          tools: ['React', 'TypeScript', 'Tailwind CSS', 'Tablet & Mobile UX'],
+          demoUrl: 'https://lime-course-compass.lovable.app/',
+          imageSrc: '/src/assets/images/course_frontend_cover_1796449527875.jpg',
+          imageAlt: 'Synchronized responsive courses website layout across desktop monitor, tablet, and smartphone',
+          websitePreview: true,
+          workBreakdown: [
+            {
+              step: '01',
+              title: 'Information Architecture & User Flow',
+              detail:
+                'Structured the Cheksiz Academy platform around real learner flows: picking a career goal, filtering tracks, inspecting module syllabi, and assembling a study plan.',
+            },
+            {
+              step: '02',
+              title: 'Creative & Effective Visual Design',
+              detail:
+                'Applied a high-contrast dark palette with cyan and violet accents, clear visual card hierarchy without clutter, custom editorial course photography, and tabular numerals.',
+            },
+            {
+              step: '03',
+              title: 'Interactive Platform Functionality',
+              detail:
+                'Implemented a learning-goal matcher, keyword search, 4-category filters, interactive module completion checkboxes with a live progress bar, and a study-plan builder.',
+            },
+            {
+              step: '04',
+              title: 'Tablet & Mobile Responsive Engineering',
+              detail:
+                'Added live viewport switching right inside the showcase: Desktop (1280px), Tablet (768px), and Mobile (375px) with a collapsible drawer menu.',
+            },
+          ],
+          specTabs: [
+            {
+              id: 'architecture',
+              label: 'Implemented Site Sections',
+              summary: 'Cohesive flow from goal selection to assembling a custom learning path.',
+              highlights: [
+                'Adaptive top bar with live saved-course counter and mobile drawer menu.',
+                'Hero block with interactive learner goal matching across 3 profiles.',
+                '4-track course catalog with instant category filtering and keyword search.',
+              ],
+            },
+            {
+              id: 'responsive',
+              label: 'Breakpoints: Desktop · Tablet · Mobile',
+              summary: 'Verified layouts across wide desktops, 768px tablets, and 375px smartphones.',
+              highlights: [
+                'Desktop (1280px): 12-column hero split, 2-column study planner, full horizontal navigation.',
+                'Tablet (768px): balanced 2-column course grid with zero button wrapping.',
+                'Mobile (375px): single-column flow, collapsible drawer navigation, and ≥40px touch targets.',
+              ],
+            },
+          ],
+        },
+        {
+          id: 'cheksyz-jewelry',
+          featured: true,
+          title: 'Cheksyz Jewelry',
+          category: 'Front-end · UI/UX · E-Commerce',
+          role: 'Front-end Developer · UI/UX Designer',
+          status: 'Live Website',
+          shortDescription:
+            'Bilingual jewelry e-commerce store designed in a Light Premium Minimalism aesthetic — catalog, search, filters, and product view.',
+          fullDescription:
+            'Live bilingual jewelry online store crafted in a Light Premium Minimalism style, spanning page architecture, catalog filtering, product cards, cart, wishlist, and seamless responsive navigation.',
+          problem:
+            'Combine multi-criteria jewelry filtering (category, metal, collection, price) with seamless RU/EN localization without cluttering product imagery.',
+          architecture:
+            'Modular Angular + TypeScript + SCSS storefront preserving cart and wishlist state across runtime language switches.',
+          contribution:
+            'UI/UX architecture, purchase flows, catalog information hierarchy, and front-end store implementation.',
+          constraints:
+            'Public storefront showcase without live payment gateway integration; source repository is private.',
+          verifiableOutcome:
+            'Live deployed site at aura-alpha-rose.vercel.app with working filters, cart, wishlist, and RU/EN switch.',
+          tools: ['Angular', 'TypeScript', 'SCSS'],
+          demoUrl: 'https://aura-alpha-rose.vercel.app/',
+          imageSrc: '/src/assets/images/project_cheksyz_jewelry_1796447963089.jpg',
+          imageAlt: 'Minimalist luxury jewelry photography on travertine stone',
+          specTabs: [
+            {
+              id: 'catalog',
+              label: 'Catalog & Filters',
+              summary: 'Effortless jewelry discovery without visual clutter.',
+              highlights: [
+                'Filtering by category, metal, collection, and price range.',
+                'Instant sorting by popularity, newest arrivals, and price.',
+                'Live search by item title and SKU preserving active language.',
+              ],
+            },
+            {
+              id: 'product',
+              label: 'Product Card & Favorites',
+              summary: 'Highlighting craftsmanship details and effortless sizing.',
+              highlights: [
+                'Macro gallery views, material composition, and ring size guide.',
+                'One-click favorites toggle with persistent state.',
+                'Curated matching pieces from the same collection.',
+              ],
+            },
+            {
+              id: 'ux',
+              label: 'Bilingual UX',
+              summary: 'Consistent RU/EN switching across every customer step.',
+              highlights: [
+                'Cart and wishlist remain intact when toggling interface language.',
+                'Responsive layout from narrow phones (375px) to wide displays.',
+                'Warm neutral palette emphasizing natural stone and metal tones.',
+              ],
+            },
           ],
         },
         {
           id: 'doc-audit-examples',
+          featured: true,
           title: 'AI Document Audit & Verification (4 Cases)',
-          category: 'AI Document Audit · Analytics',
-          status: 'Sample Data Showcase',
+          category: 'Applied AI · Analytics · Documentation',
+          role: 'AI Specialist · Document Auditor',
+          status: 'Interactive Sample Data Showcase',
           shortDescription:
-            'Realistic sample audits of contracts, technical specs, budgets, and internal regulations spotting hidden risks and errors.',
+            'Four illustrative sample audits of contracts, technical specs, budgets, and internal regulations spotting hidden risks and arithmetic gaps.',
           fullDescription:
             'Four illustrative cases built on fictional sample data demonstrating how I audit documents: checking logical consistency, timelines, arithmetic totals, and access permissions before signing or entering development.',
+          problem:
+            'Catch contradictions across deadlines, day units, role permissions, and pricing totals before contracts or specs enter execution.',
+          architecture:
+            'Structured cross-clause audit rubric pairing source excerpts, categorized discrepancies, and actionable leadership takeaways.',
           contribution:
-            'Audit verification matrix, prompt rules for clause comparison, and concise executive summaries.',
+            'Audit verification matrix, clause-comparison prompt rules, and concise executive summaries.',
+          constraints:
+            'Uses fictional sample documents to demonstrate methodology transparently without exposing confidential client files.',
+          verifiableOutcome:
+            'Interactive 4-case switcher in this modal showing exact input excerpts, discrepancies, and conclusions.',
           tools: ['AI Document Audit', 'Deep Research', 'Risk Checklists'],
           imageSrc: '/src/assets/images/photo_doc_audit_real_1796448366034.jpg',
           imageAlt: 'Analyst desk with printed legal contracts, pen, and laptop',
@@ -1185,7 +1390,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             {
               id: 'contract',
               label: '1 · Supply Contract',
-              documentType: 'Agreement No. 042-T (fictional company "Alpha-Tech")',
+              documentType: 'Agreement No. 042-T (sample company "Alpha-Tech")',
               sampleDataBadge: 'Sample data',
               inputExcerpt:
                 'Clause 3.2: "Payment is due within 15 banking days after signing the acceptance act." Clause 7.1: "Penalty accrues from the 6th calendar day after shipment."',
@@ -1241,16 +1446,64 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           ],
         },
         {
+          id: 'custom-ai-video',
+          featured: true,
+          title: 'Voiced AI Showcase Film: "AI + Front-end in Action"',
+          category: 'Applied AI · Voiceover · Canvas Video',
+          role: 'AI Content Director · Front-end Motion',
+          status: '~22s Playable Showreel · Google Flow',
+          shortDescription:
+            'A cohesive motion showreel with human voiceover: smooth camera glide across 12 scenes, synchronized captions, and interactive player.',
+          fullDescription:
+            'A seamless showcase film with 12 hyper-detailed keyframes, parallax depth, vector motion overlays on HTML5 Canvas, and synchronized RU/EN human voiceover with chapter seeking.',
+          problem:
+            'Deliver a crisp narrative showreel whose voice track starts reliably across mobile, tablet, and desktop browsers.',
+          architecture:
+            'HTML5 Canvas 2D compositor (6 beats, 12 scenes) time-synced to pre-generated 16-bit PCM WAV played via a persistent DOM HTMLAudioElement.',
+          contribution:
+            'Bilingual showreel scriptwriting, 12-scene visual direction, Canvas motion graphics, and mobile/desktop audio synchronization.',
+          constraints:
+            'Pre-rendered static WAV plays offline/on static hosts; dynamic chapter synthesis via /api/voiceover requires server-side GEMINI_API_KEY.',
+          verifiableOutcome:
+            'Playable interactive video player in this modal with timecode scrubbing, captions, and RU/EN audio.',
+          tools: ['Google Flow'],
+          imageSrc: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+          imageAlt: 'Aidana Niyazalieva — AI Specialist & Front-end Developer showreel',
+          videoScenes: [
+            '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
+            '/src/assets/images/video_frame_creative_desk_1796449033338.jpg',
+            '/src/assets/images/reel_scene_research_data_1796450898867.jpg',
+            '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
+            '/src/assets/images/reel_scene_doc_audit_1796450900173.jpg',
+            '/src/assets/images/photo_doc_audit_real_1796448366034.jpg',
+            '/src/assets/images/reel_scene_ai_brain_1796450899855.jpg',
+            '/src/assets/images/course_ai_skills_cover_1796449527157.jpg',
+            '/src/assets/images/reel_scene_frontend_motion_1796450901652.jpg',
+            '/src/assets/images/photo_frontend_workspace_1796448367491.jpg',
+            '/src/assets/images/reel_scene_global_finale_1796450900673.jpg',
+            '/src/assets/images/video_frame_korea_stage_1796449032927.jpg',
+          ],
+        },
+        {
           id: 'custom-ai-skill',
           title: 'Custom AI Skills & Department AI Brain',
-          category: 'AI Skills · Prompt Engineering · Automation',
-          status: '3 Skill Blueprints',
+          category: 'Applied AI · Prompt Engineering · Workflows',
+          role: 'AI Specialist · Prompt Architect',
+          status: '3 Skill Blueprints · Sample Scenarios',
           shortDescription:
             'Structured AI Skills for teams: turning brief notes into clear specs, summarizing meetings, and answering policy questions.',
           fullDescription:
             'Three practical examples of AI Skill engineering: defining strict role boundaries, factual grounding rules, validation steps, and consistent output formatting.',
+          problem:
+            'Unconstrained AI prompts produce inconsistent output formats and risk inventing internal company procedures.',
+          architecture:
+            'Role-bounded system instruction templates enforcing clause citations, honest uncertainty fallbacks, and structured checklists.',
           contribution:
-            'System instruction architecture, configuring a Department AI Brain around internal policies, and testing output consistency.',
+            'System instruction architecture, configuring Department AI Brain grounding rules, and testing output consistency.',
+          constraints:
+            'Displayed as reproducible instruction blueprints on sample inputs rather than connected to a live Bitrix workspace.',
+          verifiableOutcome:
+            'Three inspectable AI Skill examples in this modal showing system instructions, prompts, and outputs.',
           tools: ['AI Skills', 'Department AI Brain', 'Structured Output'],
           imageSrc: '/src/assets/images/project_ai_skill_1796447963883.jpg',
           imageAlt: 'Isometric diagram of an AI Skill processing pipeline',
@@ -1299,14 +1552,23 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
         {
           id: 'deep-research-case',
           title: 'Deep Research: Market & Tool Comparison',
-          category: 'Deep Research · Business Analytics',
-          status: 'Research Example (Sample Data)',
+          category: 'Applied AI · Deep Research · Analytics',
+          role: 'AI Research Analyst',
+          status: 'Research Methodology Example',
           shortDescription:
             'Structured investigation, source verification, and decision matrices that save leadership hours of manual search.',
           fullDescription:
             'Demonstrates my Deep Research workflow: instead of dozens of raw links, decision-makers receive a verified comparison matrix covering trade-offs, constraints, and an actionable pilot recommendation (built on illustrative sample criteria).',
+          problem:
+            'Filter marketing noise during tool evaluation and synthesize operational constraints into an executive comparison brief.',
+          architecture:
+            'Three-stage research structure: weighted team criteria → fact-checked option matrix → two-week pilot recommendation.',
           contribution:
             'Evaluation criteria design, cross-checking primary documentation, and executive decision formatting.',
+          constraints:
+            'Uses illustrative team criteria without proprietary client telemetry.',
+          verifiableOutcome:
+            'Structured 3-tab decision brief inside this modal moving from scope criteria to pilot recommendation.',
           tools: ['Deep Research', 'Fact-Checking', 'Executive Briefs'],
           imageSrc: '/src/assets/images/course_audit_research_cover_1796449528403.jpg',
           imageAlt: 'Analytical brief and competitor comparison matrix on tablet',
@@ -1346,13 +1608,22 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           id: 'frontend-ui-showcase',
           title: 'Front-end Engineering & UI Refactoring',
           category: 'Front-end · React · Angular · UI',
-          status: 'Development Practice',
+          role: 'Front-end Developer',
+          status: 'Engineering Practice · 2022–Present',
           shortDescription:
             'Refining existing front-end codebases, responsive layouts, modular components, and clean REST API integration.',
           fullDescription:
             'Highlights my hands-on Front-end engineering practice: unifying scattered UI into consistent component systems, fixing mobile responsiveness, optimizing rendering, and wiring typed REST API states.',
+          problem:
+            'Eliminate mobile layout breaks (375px), duplicated UI markup, and unhandled loading or API failure states.',
+          architecture:
+            'Reusable typed React/Angular components, localized content separation, strict TypeScript interfaces, and defensive API state handling.',
           contribution:
             'HTML/CSS/JS and React/Angular refactoring, responsive grid engineering, and keyboard accessibility.',
+          constraints:
+            'Represents NDA-safe summaries of commercial and training refactoring patterns without exposing closed client code.',
+          verifiableOutcome:
+            'Three detailed engineering standards tabs applied directly in this portfolio codebase.',
           tools: ['React', 'Angular', 'TypeScript', 'Tailwind / SCSS', 'REST API', 'Git'],
           imageSrc: '/src/assets/images/photo_frontend_workspace_1796448367491.jpg',
           imageAlt: 'Minimalist dark developer workstation with ultrawide monitor showing code',
@@ -1383,125 +1654,6 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
               highlights: [
                 'Handling loading, empty, and network-error states gracefully.',
                 'Strict TypeScript models guarding against missing API fields.',
-              ],
-            },
-          ],
-        },
-        {
-          id: 'cheksyz-jewelry',
-          title: 'Cheksyz Jewelry',
-          category: 'Front-end · UI/UX · E-Commerce',
-          status: 'Live Website',
-          shortDescription:
-            'Bilingual jewelry e-commerce store designed in a Light Premium Minimalism aesthetic — catalog, search, filters, and product view.',
-          fullDescription:
-            'Live bilingual jewelry online store crafted in a Light Premium Minimalism style, spanning page architecture, catalog filtering, product cards, cart, wishlist, and seamless responsive navigation.',
-          contribution:
-            'UI/UX architecture, purchase flows, catalog information hierarchy, and front-end store implementation.',
-          tools: ['Angular', 'TypeScript', 'SCSS'],
-          demoUrl: 'https://aura-alpha-rose.vercel.app/',
-          imageSrc: '/src/assets/images/project_cheksyz_jewelry_1796447963089.jpg',
-          imageAlt: 'Minimalist luxury jewelry photography on travertine stone',
-          specTabs: [
-            {
-              id: 'catalog',
-              label: 'Catalog & Filters',
-              summary: 'Effortless jewelry discovery without visual clutter.',
-              highlights: [
-                'Filtering by category, metal, collection, and price range.',
-                'Instant sorting by popularity, newest arrivals, and price.',
-                'Live search by item title and SKU preserving active language.',
-              ],
-            },
-            {
-              id: 'product',
-              label: 'Product Card & Favorites',
-              summary: 'Highlighting craftsmanship details and effortless sizing.',
-              highlights: [
-                'Macro gallery views, material composition, and ring size guide.',
-                'One-click favorites toggle with persistent state.',
-                'Curated matching pieces from the same collection.',
-              ],
-            },
-            {
-              id: 'ux',
-              label: 'Bilingual UX',
-              summary: 'Consistent RU/EN switching across every customer step.',
-              highlights: [
-                'Cart and wishlist remain intact when toggling interface language.',
-                'Responsive layout from narrow phones (375px) to wide displays.',
-                'Warm neutral palette emphasizing natural stone and metal tones.',
-              ],
-            },
-          ],
-        },
-        {
-          id: 'custom-website',
-          title: 'Custom Web Project: Courses Platform (Cheksiz AI)',
-          category: 'Front-end · Courses · Desktop / Tablet / Mobile',
-          status: 'Live Website + Interactive Breakdown',
-          shortDescription:
-            'A creative courses platform for AI, Document Audit, and Front-end: live search & filters, goal selector, module progress tracker, study-plan builder, and Desktop / Tablet / Mobile views.',
-          fullDescription:
-            'Live deployed courses web project ("Cheksiz Academy") alongside an interactive embedded preview inside this portfolio. Visit the live deployed site directly or test Desktop (1280px), Tablet (768px), and Mobile (375px) responsive modes right here.',
-          contribution:
-            'Course platform information architecture, creative dark-editorial UI design, multi-breakpoint responsive layout (Desktop / Tablet / Mobile), interactive search/filters, module tracker, and study plan builder.',
-          tools: ['React', 'TypeScript', 'Tailwind CSS', 'Tablet & Mobile UX', 'Interactive UI'],
-          demoUrl: 'https://lime-course-compass.lovable.app/',
-          imageSrc: '/src/assets/images/course_frontend_cover_1796449527875.jpg',
-          imageAlt: 'Synchronized responsive courses website layout across desktop monitor, tablet, and smartphone',
-          websitePreview: true,
-          workBreakdown: [
-            {
-              step: '01',
-              title: 'Information Architecture & User Flow',
-              detail:
-                'Structured the Cheksiz Academy platform around real learner flows: picking a career goal, filtering tracks, inspecting module syllabi, and assembling a study plan.',
-            },
-            {
-              step: '02',
-              title: 'Creative & Effective Visual Design',
-              detail:
-                'Applied a high-contrast dark palette with cyan and violet accents, clear visual card hierarchy without clutter, custom editorial course photography, and tabular numerals.',
-            },
-            {
-              step: '03',
-              title: 'Interactive Platform Functionality',
-              detail:
-                'Implemented a learning-goal matcher, keyword search, 4-category filters, interactive module completion checkboxes with a live progress bar, a study-plan builder, and a demo cohort request form.',
-            },
-            {
-              step: '04',
-              title: 'Tablet & Mobile Responsive Engineering',
-              detail:
-                'Added live viewport switching right inside the showcase: Desktop (1280px multi-column split), Tablet (768px 2-column grid & compact bar), and Mobile (375px single column with a working hamburger drawer).',
-            },
-            {
-              step: '05',
-              title: 'Accessibility & Code Quality',
-              detail:
-                'Semantic HTML landmarks, keyboard-focus states, zero horizontal overflow across breakpoints, and strictly typed localized TypeScript course schemas.',
-            },
-          ],
-          specTabs: [
-            {
-              id: 'architecture',
-              label: 'Implemented Site Sections',
-              summary: 'Cohesive flow from goal selection to customized course enrollment.',
-              highlights: [
-                'Adaptive top bar with live saved-course counter and mobile drawer menu.',
-                'Hero block with interactive learner goal matching across 3 profiles.',
-                '4-track course catalog with instant category filtering and keyword search.',
-              ],
-            },
-            {
-              id: 'responsive',
-              label: 'Breakpoints: Desktop · Tablet · Mobile',
-              summary: 'Verified layouts across wide desktops, 768px tablets, and 375px smartphones.',
-              highlights: [
-                'Desktop (1280px): 12-column hero split, 2-column study planner, full horizontal navigation.',
-                'Tablet (768px): balanced 2-column course grid with zero button wrapping.',
-                'Mobile (375px): single-column flow, collapsible drawer navigation, and ≥40px touch targets.',
               ],
             },
           ],

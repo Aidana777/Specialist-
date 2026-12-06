@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -24,13 +24,24 @@ import {
   ProjectId,
 } from './data/portfolioData';
 import { Header } from './components/Header';
-import { ThreeHeroScene } from './components/ThreeHeroScene';
+import { HeroSceneFallback } from './components/HeroSceneFallback';
 import { ProjectVisual } from './components/ProjectVisual';
-import { ProjectModal } from './components/ProjectModal';
 import {
   preloadReelAudio,
   startReelAudioSync,
 } from './utils/reelAudio';
+
+const ThreeHeroScene = lazy(() =>
+  import('./components/ThreeHeroScene').then((m) => ({
+    default: m.ThreeHeroScene,
+  })),
+);
+
+const ProjectModal = lazy(() =>
+  import('./components/ProjectModal').then((m) => ({
+    default: m.ProjectModal,
+  })),
+);
 
 const SECTION_IDS = [
   'hero',
@@ -81,17 +92,41 @@ export default function App() {
     null,
   );
   const [portraitFailed, setPortraitFailed] = useState(false);
+  const [mount3D, setMount3D] = useState(false);
 
   const content = PORTFOLIO_CONTENT[language];
 
-  // Keep document lang, title, and meta description synced with selected language
+  // Defer 3D chunk loading until after initial text/CTA frame paints cleanly
+  useEffect(() => {
+    let timerId: number | undefined;
+    const rafId = requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => setMount3D(true), 80);
+    });
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
+  }, []);
+
+  // Keep document lang, title, description, and Open Graph metadata synced with selected language
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = content.meta.title;
-    const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta) {
-      descMeta.setAttribute('content', content.meta.description);
-    }
+
+    const setMetaContent = (selector: string, value: string) => {
+      const el = document.querySelector(selector);
+      if (el) {
+        el.setAttribute('content', value);
+      }
+    };
+
+    setMetaContent('meta[name="description"]', content.meta.description);
+    setMetaContent('meta[property="og:title"]', content.meta.title);
+    setMetaContent('meta[property="og:description"]', content.meta.description);
+    setMetaContent(
+      'meta[property="og:locale"]',
+      language === 'ru' ? 'ru_RU' : 'en_US',
+    );
   }, [language, content.meta.title, content.meta.description]);
 
   // Track visible section for subtle active underline in Header
@@ -172,15 +207,19 @@ export default function App() {
           <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
               <div className="lg:col-span-7 space-y-6">
-                <p className="text-xs sm:text-sm font-medium text-[#54D6E8] tracking-wide">
-                  <span>{content.hero.name}</span>
-                  <span className="mx-2 text-[#29344A]" aria-hidden="true">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-medium tracking-wide">
+                  <span className="text-[#54D6E8]">{content.hero.pillars[0]}</span>
+                  <span className="text-[#29344A]" aria-hidden="true">
+                    /
+                  </span>
+                  <span className="text-[#B7A1FF]">{content.hero.pillars[1]}</span>
+                  <span className="text-[#29344A]" aria-hidden="true">
                     ·
                   </span>
-                  <span className="text-[#B7A1FF]">{content.hero.role}</span>
-                </p>
+                  <span className="text-[#AAB5C8]">{content.hero.name}</span>
+                </div>
 
-                <h1 className="text-[clamp(1.85rem,3.6vw,3.1rem)] font-semibold leading-[1.15] tracking-tight text-[#F5F7FC]">
+                <h1 className="text-[clamp(1.85rem,3.6vw,3.05rem)] font-semibold leading-[1.15] tracking-tight text-[#F5F7FC]">
                   {content.hero.headline}
                 </h1>
 
@@ -190,6 +229,10 @@ export default function App() {
 
                 <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[#AAB5C8]">
                   {content.hero.description}
+                </p>
+
+                <p className="font-mono text-xs text-[#54D6E8]/90 tracking-wide">
+                  {content.hero.stackSummary}
                 </p>
 
                 <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4">
@@ -209,14 +252,6 @@ export default function App() {
                     <Download className="w-4 h-4" aria-hidden="true" />
                     <span>{content.hero.resumeCta}</span>
                   </a>
-
-                  <a
-                    href="#contacts"
-                    className="inline-flex items-center gap-1.5 px-3 py-3 text-sm font-medium text-[#AAB5C8] hover:text-[#F5F7FC] transition-colors whitespace-nowrap shrink-0"
-                  >
-                    <span>{content.hero.secondaryCta}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </a>
                 </div>
 
                 {language === 'en' && (
@@ -224,31 +259,30 @@ export default function App() {
                     {content.hero.resumeNote}
                   </p>
                 )}
-
-                {/* Compact profile & direct channels */}
-                <div className="pt-3 flex flex-wrap items-center gap-3 border-t border-[#29344A]/80 max-w-xl">
-                  {content.contacts.channels.map((channel) => (
-                    <a
-                      key={channel.id}
-                      href={channel.href}
-                      target={channel.external ? '_blank' : undefined}
-                      rel={channel.external ? 'noopener noreferrer' : undefined}
-                      aria-label={channel.ariaLabel}
-                      className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-[#121A2B] border border-[#29344A] text-xs font-medium text-[#AAB5C8] hover:text-[#F5F7FC] hover:border-[#54D6E8] transition-colors whitespace-nowrap shrink-0"
-                    >
-                      <ChannelIcon id={channel.id} />
-                      <span>{channel.label}</span>
-                    </a>
-                  ))}
-                </div>
               </div>
 
-              {/* Dedicated 3D Scene Mount */}
+              {/* Dedicated Deferred 3D Scene Mount */}
               <div className="lg:col-span-5 flex items-center justify-center">
-                <ThreeHeroScene
-                  ariaLabel={content.hero.sceneLabel}
-                  fallbackCaption={content.hero.sceneFallbackCaption}
-                />
+                {mount3D ? (
+                  <Suspense
+                    fallback={
+                      <HeroSceneFallback
+                        ariaLabel={content.hero.sceneLabel}
+                        caption={content.hero.sceneFallbackCaption}
+                      />
+                    }
+                  >
+                    <ThreeHeroScene
+                      ariaLabel={content.hero.sceneLabel}
+                      fallbackCaption={content.hero.sceneFallbackCaption}
+                    />
+                  </Suspense>
+                ) : (
+                  <HeroSceneFallback
+                    ariaLabel={content.hero.sceneLabel}
+                    caption={content.hero.sceneFallbackCaption}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -490,9 +524,20 @@ export default function App() {
                     />
 
                     <p className="mt-5 text-xs text-[#AAB5C8]">
-                      <span>{project.category}</span>
+                      <span className="text-[#54D6E8] font-medium">
+                        {project.featured
+                          ? content.portfolio.featuredLabel
+                          : content.portfolio.practiceLabel}
+                      </span>
                       <span
-                        className="mx-2 text-[#54D6E8]"
+                        className="mx-2 text-[#29344A]"
+                        aria-hidden="true"
+                      >
+                        ·
+                      </span>
+                      <span>{project.role}</span>
+                      <span
+                        className="mx-2 text-[#29344A]"
                         aria-hidden="true"
                       >
                         ·
@@ -513,7 +558,11 @@ export default function App() {
                 return (
                   <article
                     key={project.id}
-                    className={`${spanClass} group rounded-2xl bg-[#182338] border border-[#29344A] hover:border-[#8B5CF6] hover:-translate-y-1 transition-all duration-300 flex flex-col`}
+                    className={`${spanClass} group rounded-2xl bg-[#182338] border ${
+                      project.featured
+                        ? 'border-[#29344A] hover:border-[#54D6E8]'
+                        : 'border-[#29344A] hover:border-[#8B5CF6]'
+                    } hover:-translate-y-1 transition-all duration-300 flex flex-col`}
                   >
                     {project.demoUrl ? (
                       <div className="w-full h-full p-5 sm:p-6 flex flex-col justify-between">
@@ -781,18 +830,27 @@ export default function App() {
         </div>
       </footer>
 
-      <ProjectModal
-        project={activeModalProject}
-        language={language}
-        labels={{
-          contributionLabel: content.portfolio.contributionLabel,
-          toolsLabel: content.portfolio.toolsLabel,
-          statusLabel: content.portfolio.statusLabel,
-          interactiveLabel: content.portfolio.interactiveLabel,
-          closeModalLabel: content.portfolio.closeModalLabel,
-        }}
-        onClose={() => setSelectedProject(null)}
-      />
+      {activeModalProject && (
+        <Suspense fallback={null}>
+          <ProjectModal
+            project={activeModalProject}
+            language={language}
+            labels={{
+              roleLabel: content.portfolio.roleLabel,
+              problemLabel: content.portfolio.problemLabel,
+              architectureLabel: content.portfolio.architectureLabel,
+              contributionLabel: content.portfolio.contributionLabel,
+              constraintsLabel: content.portfolio.constraintsLabel,
+              outcomeLabel: content.portfolio.outcomeLabel,
+              toolsLabel: content.portfolio.toolsLabel,
+              statusLabel: content.portfolio.statusLabel,
+              interactiveLabel: content.portfolio.interactiveLabel,
+              closeModalLabel: content.portfolio.closeModalLabel,
+            }}
+            onClose={() => setSelectedProject(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

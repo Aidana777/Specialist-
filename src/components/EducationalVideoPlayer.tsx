@@ -674,11 +674,29 @@ export function EducationalVideoPlayer({
       ctx.fillStyle = '#54D6E8';
       ctx.fillRect(0, h - 17, w * norm, 3);
 
-      rafId = requestAnimationFrame(loop);
+      if (!document.hidden) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = 0;
+      }
     };
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && rafId === 0) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(loop);
+      } else if (document.hidden && rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     rafId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [scenes]);
 
   const activeBeat = REEL_BEATS[activeBeatIdx] ?? REEL_BEATS[0];
