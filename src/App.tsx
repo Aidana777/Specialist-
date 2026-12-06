@@ -27,7 +27,6 @@ import { Header } from './components/Header';
 import { ThreeHeroScene } from './components/ThreeHeroScene';
 import { ProjectVisual } from './components/ProjectVisual';
 import { ProjectModal } from './components/ProjectModal';
-import { AiCreativeMotionStrip } from './components/AiCreativeMotionStrip';
 import {
   preloadReelAudio,
   startReelAudioSync,
@@ -165,10 +164,10 @@ export default function App() {
           id="hero"
           className="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-20 lg:pt-16 lg:pb-24"
         >
-          {/* Ambient generative studio light */}
+          {/* Subtle ambient radial light */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.16),rgba(84,214,232,0.06)_55%,transparent_72%)] blur-2xl animate-ambient-drift z-0"
+            className="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.16),rgba(84,214,232,0.06)_55%,transparent_72%)] blur-2xl z-0"
           />
           <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
@@ -333,16 +332,13 @@ export default function App() {
             </div>
 
             <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {content.directions.items.map((direction, idx) => (
+              {content.directions.items.map((direction) => (
                 <article
                   key={direction.id}
-                  className="rounded-2xl bg-[#182338] border border-[#29344A] p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:border-[#8B5CF6]/70"
+                  className="rounded-2xl bg-[#182338] border border-[#29344A] p-6 flex flex-col justify-between transition-colors duration-200 hover:border-[#8B5CF6]/70"
                 >
                   <div>
-                    <div
-                      className="w-10 h-10 rounded-xl bg-[#121A2B] border border-[#29344A] flex items-center justify-center animate-float-gentle"
-                      style={{ animationDelay: `${idx * 0.7}s` }}
-                    >
+                    <div className="w-10 h-10 rounded-xl bg-[#121A2B] border border-[#29344A] flex items-center justify-center">
                       <DirectionIcon id={direction.id} />
                     </div>
                     <h3 className="mt-5 text-base sm:text-lg font-semibold text-[#F5F7FC]">
@@ -461,14 +457,14 @@ export default function App() {
           </div>
         </section>
 
-        {/* 6. PORTFOLIO (SELECTED PROJECTS & CONTINUOUS AI REEL) */}
+        {/* 6. PORTFOLIO (SELECTED PROJECTS) */}
         <section
           id="projects"
           className="relative overflow-hidden py-16 sm:py-20 bg-[#121A2B]/65 border-y border-[#29344A]"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-28 -left-24 w-[460px] h-[460px] rounded-full bg-[radial-gradient(circle,rgba(84,214,232,0.12),rgba(139,92,246,0.06)_55%,transparent_75%)] blur-2xl animate-ambient-drift z-0"
+            className="pointer-events-none absolute -bottom-28 -left-24 w-[460px] h-[460px] rounded-full bg-[radial-gradient(circle,rgba(84,214,232,0.12),rgba(139,92,246,0.06)_55%,transparent_75%)] blur-2xl z-0"
           />
           <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
@@ -479,11 +475,6 @@ export default function App() {
                 {content.portfolio.subtitle}
               </p>
             </div>
-
-            <AiCreativeMotionStrip
-              language={language}
-              onSelectProject={handleOpenProjectById}
-            />
 
             <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6">
               {content.portfolio.projects.map((project, index) => {
@@ -496,7 +487,6 @@ export default function App() {
                       imageAlt={project.imageAlt}
                       title={project.title}
                       isVideo={Boolean(project.videoScenes?.length)}
-                      previewScenes={project.videoScenes}
                     />
 
                     <p className="mt-5 text-xs text-[#AAB5C8]">

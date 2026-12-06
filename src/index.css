@@ -59,106 +59,8 @@
   }
 }
 
-@keyframes marqueeLeft {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes marqueeRight {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes kenBurnsSlow {
-  0% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.07) translate3d(-1.4%, -1%, 0);
-  }
-  100% {
-    transform: scale(1.02) translate3d(1.2%, 0.8%, 0);
-  }
-}
-
-@keyframes sheenGlide {
-  0% {
-    transform: translate3d(-130%, 0, 0) skewX(-18deg);
-    opacity: 0;
-  }
-  18% {
-    opacity: 0.45;
-  }
-  50% {
-    transform: translate3d(220%, 0, 0) skewX(-18deg);
-    opacity: 0;
-  }
-  100% {
-    transform: translate3d(220%, 0, 0) skewX(-18deg);
-    opacity: 0;
-  }
-}
-
-@keyframes floatGentle {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -5px, 0);
-  }
-}
-
-@keyframes ambientDrift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(18px, -14px, 0) scale(1.06);
-  }
-}
-
 .reveal-section {
   animation: fadeSlideUp 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-marquee-left {
-  animation: marqueeLeft 38s linear infinite;
-  will-change: transform;
-}
-
-.animate-marquee-right {
-  animation: marqueeRight 44s linear infinite;
-  will-change: transform;
-}
-
-.animate-ken-burns {
-  animation: kenBurnsSlow 18s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.animate-sheen-glide {
-  animation: sheenGlide 8.5s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.animate-float-gentle {
-  animation: floatGentle 4.8s ease-in-out infinite;
-  will-change: transform;
-}
-
-.animate-ambient-drift {
-  animation: ambientDrift 14s ease-in-out infinite;
-  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -166,13 +68,7 @@
     scroll-behavior: auto;
   }
 
-  .reveal-section,
-  .animate-marquee-left,
-  .animate-marquee-right,
-  .animate-ken-burns,
-  .animate-sheen-glide,
-  .animate-float-gentle,
-  .animate-ambient-drift {
+  .reveal-section {
     animation: none !important;
   }
 

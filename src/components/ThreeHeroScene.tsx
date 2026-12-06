@@ -285,59 +285,6 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       orbitSpinGroups.push({ group: spinGroup, speed: cfg.speed });
     });
 
-    // 6b. Orbiting translucent AI image / cinema canvas frames symbolizing visual & video generation
-    const frameAnchors: {
-      pivot: THREE.Group;
-      card: THREE.Group;
-      orbitSpeed: number;
-      phase: number;
-    }[] = [];
-    const frameGeo = new THREE.PlaneGeometry(0.56, 0.42);
-    const frameEdgeGeo = new THREE.EdgesGeometry(frameGeo);
-    geometries.push(frameGeo, frameEdgeGeo);
-
-    const frameConfigs = [
-      { radius: 2.52, y: 0.52, speed: 0.22, angle: 0.3, border: 0x54d6e8 },
-      { radius: 2.45, y: -0.48, speed: -0.18, angle: 1.9, border: 0xb7a1ff },
-      { radius: 2.65, y: 0.18, speed: 0.16, angle: 3.5, border: 0x54d6e8 },
-      { radius: 2.38, y: -0.18, speed: -0.21, angle: 5.0, border: 0x8b5cf6 },
-    ];
-
-    frameConfigs.forEach((fCfg, i) => {
-      const pivot = new THREE.Group();
-      pivot.rotation.y = fCfg.angle;
-
-      const card = new THREE.Group();
-      card.position.set(fCfg.radius, fCfg.y, 0);
-
-      const fillMat = new THREE.MeshBasicMaterial({
-        color: fCfg.border,
-        transparent: true,
-        opacity: 0.11,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      });
-      const borderMat = new THREE.LineBasicMaterial({
-        color: fCfg.border,
-        transparent: true,
-        opacity: 0.62,
-      });
-      materials.push(fillMat, borderMat);
-
-      const plane = new THREE.Mesh(frameGeo, fillMat);
-      const border = new THREE.LineSegments(frameEdgeGeo, borderMat);
-      card.add(plane, border);
-      pivot.add(card);
-      sculptGroup.add(pivot);
-
-      frameAnchors.push({
-        pivot,
-        card,
-        orbitSpeed: fCfg.speed,
-        phase: i * 1.4,
-      });
-    });
-
     // 7. Particle constellation scaled by viewport
     const viewportWidth = window.innerWidth;
     const particleCount =
@@ -510,13 +457,6 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
 
       for (let i = 0; i < orbitSpinGroups.length; i++) {
         orbitSpinGroups[i].group.rotation.z += delta * orbitSpinGroups[i].speed;
-      }
-
-      for (let i = 0; i < frameAnchors.length; i++) {
-        const fa = frameAnchors[i];
-        fa.pivot.rotation.y += delta * fa.orbitSpeed;
-        fa.card.position.y += Math.sin(elapsed * 1.3 + fa.phase) * 0.0018;
-        fa.card.lookAt(camera.position);
       }
 
       particleField.rotation.y = elapsed * 0.04 + currentPointerX * 0.08;
