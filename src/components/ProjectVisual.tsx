@@ -32,16 +32,23 @@ export function ProjectVisual({
           onError={() => setHasError(true)}
           className={`w-full h-full object-cover ${
             imageSrc.includes('WhatsApp_Image') ? 'object-[50%_15%]' : 'object-center'
-          } transition-transform duration-300 group-hover:scale-[1.03]`}
+          } transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]`}
+        />
+      )}
+
+      {!hasError && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1020]/55 via-transparent to-transparent opacity-65 group-hover:opacity-85 transition-opacity duration-300"
         />
       )}
 
       {isVideo && !hasError && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1020]/70 via-transparent to-transparent flex items-center justify-center"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center"
         >
-          <div className="w-12 h-12 rounded-full bg-[#0B1020]/85 border border-[#54D6E8]/80 flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-105">
+          <div className="w-13 h-13 rounded-full bg-[#0B1020]/85 border border-[#54D6E8]/85 flex items-center justify-center shadow-lg transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:border-[#8B5CF6]">
             <svg viewBox="0 0 24 24" className="w-5 h-5 fill-[#F5F7FC] ml-0.5">
               <polygon points="6,4 20,12 6,20" />
             </svg>
@@ -51,3 +58,4 @@ export function ProjectVisual({
     </div>
   );
 }
+

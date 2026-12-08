@@ -4,8 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { HeroSceneFallback } from './HeroSceneFallback';
 
 interface ThreeHeroSceneProps {
-  ariaLabel: string;
-  fallbackCaption: string;
+  fallbackCaption?: string;
 }
 
 function createParticleTexture(): THREE.CanvasTexture {
@@ -24,8 +23,8 @@ function createParticleTexture(): THREE.CanvasTexture {
       size / 2,
     );
     grad.addColorStop(0, 'rgba(245, 247, 252, 1)');
-    grad.addColorStop(0.35, 'rgba(84, 214, 232, 0.75)');
-    grad.addColorStop(0.7, 'rgba(139, 92, 246, 0.25)');
+    grad.addColorStop(0.35, 'rgba(84, 214, 232, 0.8)');
+    grad.addColorStop(0.7, 'rgba(139, 92, 246, 0.28)');
     grad.addColorStop(1, 'rgba(11, 16, 32, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
@@ -55,7 +54,7 @@ function detectSoftwareGl(): { supported: boolean; isSoftwareGl: boolean } {
   }
 }
 
-export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroSceneProps) {
+export function ThreeHeroScene({ fallbackCaption }: ThreeHeroSceneProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [fallbackActive, setFallbackActive] = useState(false);
 
@@ -85,10 +84,13 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     }
 
     const viewportWidth = window.innerWidth;
-    const maxDpr = isSoftwareGl ? 1 : viewportWidth < 1024 ? 1.5 : 2;
+    const isMobile = viewportWidth < 640;
+    const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
+    const maxDpr = isSoftwareGl ? 1 : isMobile || isTablet ? 1.5 : 2;
+
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.15;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setClearColor(0x0b1020, 0);
     renderer.domElement.style.position = 'absolute';
@@ -101,15 +103,18 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
 
     let lastWidth = Math.max(Math.round(container.clientWidth), 260);
     let lastHeight = Math.max(Math.round(container.clientHeight), 260);
-    const width = lastWidth;
-    const height = lastHeight;
-    renderer.setSize(width, height, false);
+    renderer.setSize(lastWidth, lastHeight, false);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0b1020, 0.045);
+    scene.fog = new THREE.FogExp2(0x0b1020, 0.042);
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 0.15, 7.1);
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      lastWidth / lastHeight,
+      0.1,
+      100,
+    );
+    camera.position.set(0, 0.12, isMobile ? 7.8 : 7.1);
 
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
@@ -118,23 +123,22 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // Three-point + hemisphere studio rig
-    const hemiLight = new THREE.HemisphereLight(0x54d6e8, 0x0b1020, 0.9);
+    // Balanced studio lighting rig
+    const hemiLight = new THREE.HemisphereLight(0x54d6e8, 0x0b1020, 0.95);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf5f7fc, 2.0);
+    const keyLight = new THREE.DirectionalLight(0xf5f7fc, 2.2);
     keyLight.position.set(4.5, 5.5, 5.0);
     scene.add(keyLight);
 
-    const violetRim = new THREE.PointLight(0x8b5cf6, 12, 16, 1.6);
-    violetRim.position.set(-3.4, 2.2, -2.2);
+    const violetRim = new THREE.PointLight(0x8b5cf6, 13, 18, 1.5);
+    violetRim.position.set(-3.4, 2.2, -2.0);
     scene.add(violetRim);
 
-    const cyanFill = new THREE.PointLight(0x54d6e8, 10, 16, 1.6);
-    cyanFill.position.set(3.2, -2.2, 2.5);
+    const cyanFill = new THREE.PointLight(0x54d6e8, 11, 18, 1.5);
+    cyanFill.position.set(3.2, -2.2, 2.6);
     scene.add(cyanFill);
 
-    // Track disposables cleanly
     const geometries: THREE.BufferGeometry[] = [];
     const materials: THREE.Material[] = [];
     const textures: THREE.Texture[] = [];
@@ -142,154 +146,206 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     const sculptGroup = new THREE.Group();
     scene.add(sculptGroup);
 
-    // 1. Optical glass faceted icosahedron shell
-    const shellGeo = new THREE.IcosahedronGeometry(1.16, 0);
-    geometries.push(shellGeo);
-    const shellMat = new THREE.MeshPhysicalMaterial({
-      color: 0xb7a1ff,
-      metalness: 0.05,
-      roughness: 0.12,
-      transmission: isSoftwareGl ? 0 : 0.88,
+    const sphereSegments = isMobile ? 28 : 48;
+
+    // 1. Primary central volumetric glass sphere
+    const primaryGlassGeo = new THREE.SphereGeometry(
+      1.18,
+      sphereSegments,
+      sphereSegments,
+    );
+    geometries.push(primaryGlassGeo);
+    const primaryGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdbeafe,
+      metalness: 0.04,
+      roughness: 0.06,
+      transmission: isSoftwareGl ? 0 : 0.92,
       transparent: true,
-      opacity: isSoftwareGl ? 0.32 : 1,
-      ior: 1.55,
-      thickness: 1.35,
+      opacity: isSoftwareGl ? 0.34 : 1,
+      ior: 1.52,
+      thickness: 1.6,
       attenuationColor: new THREE.Color(0x8b5cf6),
-      attenuationDistance: 2.4,
+      attenuationDistance: 2.2,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
+      clearcoatRoughness: 0.05,
+      iridescence: isMobile ? 0 : 0.45,
+      iridescenceIOR: 1.3,
       depthWrite: false,
     });
-    materials.push(shellMat);
-    const shellMesh = new THREE.Mesh(shellGeo, shellMat);
-    shellMesh.renderOrder = 2;
-    sculptGroup.add(shellMesh);
+    materials.push(primaryGlassMat);
+    const primarySphere = new THREE.Mesh(primaryGlassGeo, primaryGlassMat);
+    primarySphere.renderOrder = 3;
+    sculptGroup.add(primarySphere);
 
-    // 2. Precision wireframe cage (EdgesGeometry)
-    const cageSourceGeo = new THREE.IcosahedronGeometry(1.25, 1);
-    const cageGeo = new THREE.EdgesGeometry(cageSourceGeo, 12);
-    cageSourceGeo.dispose();
-    geometries.push(cageGeo);
-    const cageMat = new THREE.LineBasicMaterial({
-      color: 0x54d6e8,
-      transparent: true,
-      opacity: 0.36,
-    });
-    materials.push(cageMat);
-    const cageLines = new THREE.LineSegments(cageGeo, cageMat);
-    sculptGroup.add(cageLines);
-
-    // 3. Inner luminous energy octahedron core
-    const coreGeo = new THREE.OctahedronGeometry(0.56, 0);
-    geometries.push(coreGeo);
-    const coreMat = new THREE.MeshStandardMaterial({
+    // 2. Inner refracted glowing energy sphere inside central glass sphere
+    const innerCoreGeo = new THREE.SphereGeometry(0.52, 28, 28);
+    geometries.push(innerCoreGeo);
+    const innerCoreMat = new THREE.MeshStandardMaterial({
       color: 0xb7a1ff,
       emissive: 0x8b5cf6,
-      emissiveIntensity: 1.15,
-      metalness: 0.3,
-      roughness: 0.22,
+      emissiveIntensity: 1.35,
+      metalness: 0.25,
+      roughness: 0.18,
     });
-    materials.push(coreMat);
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    coreMesh.renderOrder = 1;
-    sculptGroup.add(coreMesh);
+    materials.push(innerCoreMat);
+    const innerCoreSphere = new THREE.Mesh(innerCoreGeo, innerCoreMat);
+    innerCoreSphere.renderOrder = 1;
+    sculptGroup.add(innerCoreSphere);
 
-    // 4-6. Three tilted precision orbital rings + satellite nodes
+    // 3. Secondary inner cyan core halo sphere (translucent shell)
+    const innerHaloGeo = new THREE.SphereGeometry(0.76, 28, 28);
+    geometries.push(innerHaloGeo);
+    const innerHaloMat = new THREE.MeshPhysicalMaterial({
+      color: 0x54d6e8,
+      emissive: 0x164e63,
+      emissiveIntensity: 0.4,
+      roughness: 0.14,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    });
+    materials.push(innerHaloMat);
+    const innerHaloSphere = new THREE.Mesh(innerHaloGeo, innerHaloMat);
+    innerHaloSphere.renderOrder = 2;
+    sculptGroup.add(innerHaloSphere);
+
+    // 4. Shared orbital glass satellite sphere geometry & materials
+    const satGlassMatCyan = new THREE.MeshPhysicalMaterial({
+      color: 0x54d6e8,
+      metalness: 0.05,
+      roughness: 0.08,
+      transmission: isSoftwareGl ? 0 : 0.85,
+      transparent: true,
+      opacity: isSoftwareGl ? 0.55 : 0.95,
+      ior: 1.48,
+      thickness: 0.65,
+      attenuationColor: new THREE.Color(0x54d6e8),
+      attenuationDistance: 1.2,
+      clearcoat: 1.0,
+    });
+    materials.push(satGlassMatCyan);
+
+    const satGlassMatViolet = new THREE.MeshPhysicalMaterial({
+      color: 0xb7a1ff,
+      metalness: 0.05,
+      roughness: 0.08,
+      transmission: isSoftwareGl ? 0 : 0.85,
+      transparent: true,
+      opacity: isSoftwareGl ? 0.55 : 0.95,
+      ior: 1.5,
+      thickness: 0.65,
+      attenuationColor: new THREE.Color(0x8b5cf6),
+      attenuationDistance: 1.2,
+      clearcoat: 1.0,
+    });
+    materials.push(satGlassMatViolet);
+
+    const glowDotMat = new THREE.MeshStandardMaterial({
+      color: 0xf5f7fc,
+      emissive: 0x54d6e8,
+      emissiveIntensity: 1.4,
+      roughness: 0.15,
+    });
+    materials.push(glowDotMat);
+
+    // 5. Three thin precision orbital rings + volumetric glass satellite spheres
     const orbitConfigs = [
       {
-        radius: 1.66,
-        tube: 0.022,
+        radius: 1.68,
+        tube: 0.011,
         color: 0x54d6e8,
         emissive: 0x164e63,
-        roughness: 0.2,
-        metalness: 0.88,
         tiltX: Math.PI * 0.36,
         tiltY: Math.PI * 0.14,
-        speed: 0.34,
-        nodeSize: 0.095,
-        nodeColor: 0x54d6e8,
+        speed: 0.3,
+        sphereRadius: 0.24,
+        sphereMat: satGlassMatCyan,
+        coreColor: 0x54d6e8,
       },
       {
-        radius: 1.98,
-        tube: 0.017,
+        radius: 2.02,
+        tube: 0.009,
         color: 0x8b5cf6,
         emissive: 0x3b0764,
-        roughness: 0.38,
-        metalness: 0.82,
-        tiltX: -Math.PI * 0.28,
+        tiltX: -Math.PI * 0.27,
         tiltY: Math.PI * 0.42,
-        speed: -0.25,
-        nodeSize: 0.085,
-        nodeColor: 0xb7a1ff,
+        speed: -0.22,
+        sphereRadius: 0.2,
+        sphereMat: satGlassMatViolet,
+        coreColor: 0xb7a1ff,
       },
       {
-        radius: 2.3,
-        tube: 0.014,
+        radius: 2.34,
+        tube: 0.008,
         color: 0xcbd5e1,
         emissive: 0x0f172a,
-        roughness: 0.48,
-        metalness: 0.9,
         tiltX: Math.PI * 0.14,
-        tiltY: -Math.PI * 0.35,
-        speed: 0.19,
-        nodeSize: 0.075,
-        nodeColor: 0xf5f7fc,
+        tiltY: -Math.PI * 0.34,
+        speed: 0.16,
+        sphereRadius: 0.15,
+        sphereMat: satGlassMatCyan,
+        coreColor: 0xf5f7fc,
       },
     ];
 
     const orbitSpinGroups: { group: THREE.Group; speed: number }[] = [];
 
-    orbitConfigs.forEach((cfg, idx) => {
+    orbitConfigs.forEach((cfg) => {
       const tiltContainer = new THREE.Group();
       tiltContainer.rotation.set(cfg.tiltX, cfg.tiltY, 0);
 
       const spinGroup = new THREE.Group();
       tiltContainer.add(spinGroup);
 
-      const ringGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 18, 96);
+      const ringGeo = new THREE.TorusGeometry(cfg.radius, cfg.tube, 14, 100);
       geometries.push(ringGeo);
       const ringMat = new THREE.MeshStandardMaterial({
         color: cfg.color,
         emissive: cfg.emissive,
-        emissiveIntensity: 0.45,
-        metalness: cfg.metalness,
-        roughness: cfg.roughness,
+        emissiveIntensity: 0.5,
+        metalness: 0.88,
+        roughness: 0.22,
       });
       materials.push(ringMat);
       const ringMesh = new THREE.Mesh(ringGeo, ringMat);
       spinGroup.add(ringMesh);
 
-      const nodeGeo =
-        idx % 2 === 0
-          ? new THREE.OctahedronGeometry(cfg.nodeSize, 0)
-          : new THREE.SphereGeometry(cfg.nodeSize, 16, 16);
-      geometries.push(nodeGeo);
-      const nodeMat = new THREE.MeshStandardMaterial({
-        color: cfg.nodeColor,
-        emissive: cfg.nodeColor,
-        emissiveIntensity: 0.9,
-        metalness: 0.2,
+      // Orbital satellite volumetric glass sphere
+      const satGeo = new THREE.SphereGeometry(cfg.sphereRadius, 24, 24);
+      geometries.push(satGeo);
+      const satSphere = new THREE.Mesh(satGeo, cfg.sphereMat);
+      satSphere.position.set(cfg.radius, 0, 0);
+      satSphere.renderOrder = 3;
+      spinGroup.add(satSphere);
+
+      // Luminous inner core inside satellite sphere
+      const satCoreGeo = new THREE.SphereGeometry(cfg.sphereRadius * 0.4, 12, 12);
+      geometries.push(satCoreGeo);
+      const satCoreMat = new THREE.MeshStandardMaterial({
+        color: cfg.coreColor,
+        emissive: cfg.coreColor,
+        emissiveIntensity: 1.5,
         roughness: 0.2,
       });
-      materials.push(nodeMat);
+      materials.push(satCoreMat);
+      const satCore = new THREE.Mesh(satCoreGeo, satCoreMat);
+      satCore.position.set(cfg.radius, 0, 0);
+      spinGroup.add(satCore);
 
-      const nodeA = new THREE.Mesh(nodeGeo, nodeMat);
-      nodeA.position.set(cfg.radius, 0, 0);
-      spinGroup.add(nodeA);
-
-      const nodeB = new THREE.Mesh(nodeGeo, nodeMat);
-      nodeB.position.set(-cfg.radius * 0.5, cfg.radius * 0.866, 0);
-      nodeB.scale.setScalar(0.7);
-      spinGroup.add(nodeB);
+      // Tiny opposite bright photon node
+      const dotGeo = new THREE.SphereGeometry(0.055, 12, 12);
+      geometries.push(dotGeo);
+      const dotMesh = new THREE.Mesh(dotGeo, glowDotMat);
+      dotMesh.position.set(-cfg.radius * 0.5, cfg.radius * 0.866, 0);
+      spinGroup.add(dotMesh);
 
       sculptGroup.add(tiltContainer);
       orbitSpinGroups.push({ group: spinGroup, speed: cfg.speed });
     });
 
-    // 7. Particle constellation scaled cleanly by viewport width
-    const particleCount =
-      viewportWidth >= 1024 ? 180 : viewportWidth >= 640 ? 90 : 48;
-
+    // 6. Luminous particles adapted for desktop / tablet / mobile
+    const particleCount = isMobile ? 44 : isTablet ? 90 : 180;
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
     const cViolet = new THREE.Color(0x8b5cf6);
@@ -298,12 +354,12 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     const tempColor = new THREE.Color();
 
     for (let i = 0; i < particleCount; i++) {
-      const r = 2.1 + Math.random() * 2.5;
+      const r = 1.9 + Math.random() * 2.5;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = r * Math.cos(phi) * 0.75;
+      positions[i * 3 + 2] = r * Math.cos(phi) * 0.78;
 
       const pick = i % 3;
       if (pick === 0) tempColor.copy(cCyan);
@@ -329,7 +385,7 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       map: particleTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.88,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
@@ -343,22 +399,6 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       renderer.compile(scene, camera);
     }
 
-    // Pointer parallax targets (desktop only)
-    let targetPointerX = 0;
-    let targetPointerY = 0;
-    let currentPointerX = 0;
-    let currentPointerY = 0;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      if (prefersReducedMotion || window.innerWidth < 1024) return;
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      targetPointerX = THREE.MathUtils.clamp(nx, -1, 1);
-      targetPointerY = THREE.MathUtils.clamp(ny, -1, 1);
-    };
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-
-    // ResizeObserver for crisp layout integrity without synchronous layout feedback loops
     let resizeRafId = 0;
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -383,7 +423,6 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     });
     resizeObserver.observe(container);
 
-    // WebGL context loss/restore safety
     let contextLost = false;
     const onContextLost = (e: Event) => {
       e.preventDefault();
@@ -397,7 +436,6 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     renderer.domElement.addEventListener('webglcontextlost', onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
 
-    // Animation loop paused automatically offscreen, in hidden tabs, or under reduced-motion
     let frameId = 0;
     let disposed = false;
     let inViewport = true;
@@ -419,7 +457,13 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (disposed || !inViewport || !tabVisible || contextLost || prefersReducedMotion) {
+        if (
+          disposed ||
+          !inViewport ||
+          !tabVisible ||
+          contextLost ||
+          prefersReducedMotion
+        ) {
           if (sync) gl.deleteSync(sync);
           return;
         }
@@ -435,43 +479,22 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     }
 
     function updateScene(delta: number, elapsed: number) {
-      currentPointerX = THREE.MathUtils.damp(
-        currentPointerX,
-        targetPointerX,
-        3.5,
-        delta,
-      );
-      currentPointerY = THREE.MathUtils.damp(
-        currentPointerY,
-        targetPointerY,
-        3.5,
-        delta,
-      );
+      sculptGroup.position.y = Math.sin(elapsed * 0.72) * 0.1;
+      sculptGroup.rotation.y = elapsed * 0.09;
+      sculptGroup.rotation.x = Math.sin(elapsed * 0.38) * 0.06;
 
-      // Gentle hover + parallax
-      sculptGroup.position.y = Math.sin(elapsed * 0.75) * 0.12;
-      sculptGroup.rotation.y = currentPointerX * 0.28 + elapsed * 0.1;
-      sculptGroup.rotation.x = currentPointerY * 0.18 + Math.sin(elapsed * 0.4) * 0.06;
+      innerCoreSphere.scale.setScalar(1 + Math.sin(elapsed * 1.4) * 0.05);
+      innerCoreMat.emissiveIntensity = 1.2 + Math.sin(elapsed * 1.4) * 0.22;
+      innerHaloSphere.rotation.y -= delta * 0.2;
 
-      shellMesh.rotation.y += delta * 0.18;
-      shellMesh.rotation.z += delta * 0.09;
-
-      cageLines.rotation.y -= delta * 0.12;
-      cageLines.rotation.x += delta * 0.07;
-
-      coreMesh.rotation.y -= delta * 0.35;
-      coreMesh.rotation.z -= delta * 0.2;
-      coreMat.emissiveIntensity = 1.05 + Math.sin(elapsed * 1.8) * 0.32;
-
-      violetRim.position.x = -3.2 + Math.cos(elapsed * 0.6) * 0.8;
-      cyanFill.position.y = -2.0 + Math.sin(elapsed * 0.7) * 0.7;
+      violetRim.position.x = -3.2 + Math.cos(elapsed * 0.55) * 0.7;
+      cyanFill.position.y = -2.0 + Math.sin(elapsed * 0.65) * 0.6;
 
       for (let i = 0; i < orbitSpinGroups.length; i++) {
         orbitSpinGroups[i].group.rotation.z += delta * orbitSpinGroups[i].speed;
       }
 
-      particleField.rotation.y = elapsed * 0.04 + currentPointerX * 0.08;
-      particleField.rotation.x = currentPointerY * 0.06;
+      particleField.rotation.y = elapsed * 0.035;
     }
 
     function tick() {
@@ -542,7 +565,6 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
     };
     reducedMotionQuery.addEventListener('change', handleMotionChange);
 
-    // Initial draw / start
     if (prefersReducedMotion) {
       updateScene(0.016, 1.2);
       renderer.render(scene, camera);
@@ -554,13 +576,15 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
       disposed = true;
       stopLoop();
       cancelAnimationFrame(resizeRafId);
-      window.removeEventListener('pointermove', handlePointerMove);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       reducedMotionQuery.removeEventListener('change', handleMotionChange);
       intersectionObserver.disconnect();
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
-      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      renderer.domElement.removeEventListener(
+        'webglcontextrestored',
+        onContextRestored,
+      );
 
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
@@ -574,26 +598,23 @@ export function ThreeHeroScene({ ariaLabel, fallbackCaption }: ThreeHeroScenePro
   }, []);
 
   if (fallbackActive) {
-    return <HeroSceneFallback ariaLabel={ariaLabel} caption={fallbackCaption} />;
+    return <HeroSceneFallback caption={fallbackCaption} />;
   }
 
   return (
     <div
-      className="relative w-full h-[320px] sm:h-[400px] lg:h-[480px] flex items-center justify-center select-none overflow-hidden"
-      role="img"
-      aria-label={ariaLabel}
+      aria-hidden="true"
+      className="pointer-events-none relative w-full h-[240px] sm:h-[300px] lg:h-[360px] flex items-center justify-center select-none overflow-hidden"
     >
-      {/* Ambient atmospheric glow behind sculpture */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-6 rounded-full opacity-55"
+        className="pointer-events-none absolute inset-4 rounded-full opacity-55"
         style={{
           background:
             'radial-gradient(circle at 48% 46%, rgba(139, 92, 246, 0.24) 0%, rgba(84, 214, 232, 0.14) 38%, rgba(11, 16, 32, 0) 72%)',
         }}
       />
 
-      <div ref={mountRef} className="relative w-full h-full z-10" />
+      <div ref={mountRef} className="relative w-full h-full z-10 pointer-events-none" />
     </div>
   );
 }

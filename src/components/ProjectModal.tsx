@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Language, PortfolioProject } from '../data/portfolioData';
 import { ProjectVisual } from './ProjectVisual';
 import { EducationalVideoPlayer } from './EducationalVideoPlayer';
@@ -106,8 +107,11 @@ export function ProjectModal({
   const activeSpecTab = project.specTabs?.[activeSpecIdx];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0B1020]/85"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0B1020]/85 backdrop-blur-sm"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -115,11 +119,14 @@ export function ProjectModal({
         }
       }}
     >
-      <div
+      <motion.div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-modal-title"
+        initial={{ opacity: 0, scale: 0.97, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
         className={`relative w-full ${
           project.websitePreview ? 'max-w-5xl' : 'max-w-3xl'
         } max-h-[92vh] overflow-y-auto rounded-2xl bg-[#121A2B] border border-[#29344A] p-5 sm:p-8 text-[#F5F7FC] shadow-2xl`}
@@ -243,50 +250,61 @@ export function ProjectModal({
               ))}
             </div>
 
-            <div className="rounded-xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                <h4 className="text-sm font-semibold text-[#F5F7FC]">
-                  {activeAuditCase.documentType}
-                </h4>
-                <span className="text-xs text-[#B7A1FF]">
-                  {activeAuditCase.sampleDataBadge}
-                </span>
-              </div>
-
-              <div className="rounded-lg bg-[#0B1020] border border-[#29344A] p-3.5">
-                <div className="text-xs font-medium text-[#AAB5C8]">
-                  {language === 'ru' ? 'Исходный фрагмент' : 'Input Excerpt'}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeAuditCase.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="rounded-xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 space-y-4"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <h4 className="text-sm font-semibold text-[#F5F7FC]">
+                    {activeAuditCase.documentType}
+                  </h4>
+                  <span className="text-xs text-[#B7A1FF]">
+                    {activeAuditCase.sampleDataBadge}
+                  </span>
                 </div>
-                <p className="mt-1 text-xs sm:text-sm text-[#F5F7FC]/85 leading-relaxed">
-                  {activeAuditCase.inputExcerpt}
-                </p>
-              </div>
 
-              <div>
-                <div className="text-xs font-medium text-[#54D6E8]">
-                  {language === 'ru'
-                    ? 'Выявленные несоответствия'
-                    : 'Identified Discrepancies'}
+                <div className="rounded-lg bg-[#0B1020] border border-[#29344A] p-3.5">
+                  <div className="text-xs font-medium text-[#AAB5C8]">
+                    {language === 'ru' ? 'Исходный фрагмент' : 'Input Excerpt'}
+                  </div>
+                  <p className="mt-1 text-xs sm:text-sm text-[#F5F7FC]/85 leading-relaxed">
+                    {activeAuditCase.inputExcerpt}
+                  </p>
                 </div>
-                <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-[#F5F7FC]/90">
-                  {activeAuditCase.findings.map((finding) => (
-                    <li key={finding} className="flex items-start gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#8B5CF6] shrink-0"
-                      />
-                      <span>{finding}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
 
-              <div className="pt-3 border-t border-[#29344A]">
-                <p className="text-xs sm:text-sm font-medium text-[#54D6E8]">
-                  {activeAuditCase.conclusion}
-                </p>
-              </div>
-            </div>
+                <div>
+                  <div className="text-xs font-medium text-[#54D6E8]">
+                    {language === 'ru'
+                      ? 'Выявленные несоответствия'
+                      : 'Identified Discrepancies'}
+                  </div>
+                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-[#F5F7FC]/90">
+                    {activeAuditCase.findings.map((finding) => (
+                      <li key={finding} className="flex items-start gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="font-mono text-xs text-[#8B5CF6] shrink-0"
+                        >
+                          —
+                        </span>
+                        <span>{finding}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="pt-3 border-t border-[#29344A]">
+                  <p className="text-xs sm:text-sm font-medium text-[#54D6E8]">
+                    {activeAuditCase.conclusion}
+                  </p>
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         )}
 
@@ -311,38 +329,47 @@ export function ProjectModal({
               ))}
             </div>
 
-            <div className="rounded-xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 space-y-3.5">
-              <div>
-                <div className="text-xs font-medium text-[#B7A1FF]">
-                  {language === 'ru' ? 'Инструкция скилла' : 'Skill Instruction'}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSkillExample.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="rounded-xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 space-y-3.5"
+              >
+                <div>
+                  <div className="text-xs font-medium text-[#B7A1FF]">
+                    {language === 'ru' ? 'Инструкция скилла' : 'Skill Instruction'}
+                  </div>
+                  <p className="mt-1 text-xs sm:text-sm text-[#F5F7FC]/90 leading-relaxed">
+                    {activeSkillExample.roleInstruction}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs sm:text-sm text-[#F5F7FC]/90 leading-relaxed">
-                  {activeSkillExample.roleInstruction}
-                </p>
-              </div>
 
-              <div className="rounded-lg bg-[#0B1020] border border-[#29344A] p-3.5">
-                <div className="text-xs font-medium text-[#AAB5C8]">
-                  {language === 'ru' ? 'Пример запроса' : 'Sample Input'}
+                <div className="rounded-lg bg-[#0B1020] border border-[#29344A] p-3.5">
+                  <div className="text-xs font-medium text-[#AAB5C8]">
+                    {language === 'ru' ? 'Пример запроса' : 'Sample Input'}
+                  </div>
+                  <p className="mt-1 text-xs sm:text-sm text-[#F5F7FC]/85">
+                    {activeSkillExample.sampleInput}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs sm:text-sm text-[#F5F7FC]/85">
-                  {activeSkillExample.sampleInput}
-                </p>
-              </div>
 
-              <div>
-                <div className="text-xs font-medium text-[#54D6E8]">
-                  {language === 'ru'
-                    ? 'Структурированный результат'
-                    : 'Structured Output'}
+                <div>
+                  <div className="text-xs font-medium text-[#54D6E8]">
+                    {language === 'ru'
+                      ? 'Структурированный результат'
+                      : 'Structured Output'}
+                  </div>
+                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-[#F5F7FC]/90">
+                    {activeSkillExample.sampleOutput.map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-[#F5F7FC]/90">
-                  {activeSkillExample.sampleOutput.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         )}
 
@@ -367,22 +394,33 @@ export function ProjectModal({
               ))}
             </div>
 
-            <div className="rounded-xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 space-y-3">
-              <p className="text-sm font-medium text-[#F5F7FC]">
-                {activeSpecTab.summary}
-              </p>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-[#AAB5C8]">
-                {activeSpecTab.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#54D6E8] shrink-0"
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSpecTab.id}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="rounded-xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 space-y-3"
+              >
+                <p className="text-sm font-medium text-[#F5F7FC]">
+                  {activeSpecTab.summary}
+                </p>
+                <ul className="space-y-1.5 text-xs sm:text-sm text-[#AAB5C8]">
+                  {activeSpecTab.highlights.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-xs text-[#54D6E8] shrink-0"
+                      >
+                        —
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </motion.div>
+            </AnimatePresence>
           </div>
         )}
 
@@ -469,7 +507,7 @@ export function ProjectModal({
             </a>
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
