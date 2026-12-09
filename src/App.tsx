@@ -50,6 +50,8 @@ const SECTION_IDS = [
   'about',
   'directions',
   'projects',
+  'process',
+  'training',
   'experience',
   'skills',
   'education',
@@ -552,7 +554,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
                   {content.directions.items.map((direction) => (
                     <article
                       key={direction.id}
@@ -667,7 +669,103 @@ export default function App() {
               </div>
             </section>
 
-            {/* 5. WORK EXPERIENCE */}
+            {/* 5. WORK PROCESS */}
+            <section id="process" className="scroll-mt-20 py-14 sm:py-16">
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
+                <div className="max-w-2xl">
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
+                    {content.process.title}
+                  </h2>
+                  <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
+                    {content.process.subtitle}
+                  </p>
+                </div>
+
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  {content.process.steps.map((item) => (
+                    <article
+                      key={item.step}
+                      className="rounded-2xl bg-[#182338] border border-[#29344A] p-5 sm:p-6 flex flex-col gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#54D6E8]/70"
+                    >
+                      <span className="font-mono tabular-nums text-xs font-semibold text-[#54D6E8]">
+                        {item.step}
+                      </span>
+                      <h3 className="text-base sm:text-lg font-semibold text-[#F5F7FC]">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-[#AAB5C8] leading-relaxed">
+                        {item.description}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            </section>
+
+            {/* 6. WHAT I LEARNED — CHEKSIZ AI 2026 */}
+            <section
+              id="training"
+              className="scroll-mt-20 py-14 sm:py-16 bg-[#121A2B]/65 border-y border-[#29344A]"
+            >
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
+                <div className="max-w-3xl">
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
+                    {content.training.title}
+                  </h2>
+                  <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
+                    {content.training.subtitle}
+                  </p>
+                </div>
+
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  {content.training.topics.map((topic) =>
+                    topic.linkedProjectId ? (
+                      <button
+                        key={topic.index}
+                        type="button"
+                        onClick={() =>
+                          handleOpenProjectById(topic.linkedProjectId!)
+                        }
+                        className="group rounded-2xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 flex flex-col justify-between gap-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#54D6E8] cursor-pointer"
+                      >
+                        <div>
+                          <span className="font-mono tabular-nums text-xs font-medium text-[#54D6E8]">
+                            {topic.index}
+                          </span>
+                          <h3 className="mt-2 text-sm font-medium leading-snug text-[#F5F7FC] group-hover:text-[#54D6E8] transition-colors">
+                            {topic.title}
+                          </h3>
+                        </div>
+
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B7A1FF] group-hover:text-[#54D6E8] transition-colors">
+                          <span>{content.training.outcomeHint}</span>
+                          <ArrowRight
+                            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </button>
+                    ) : (
+                      <div
+                        key={topic.index}
+                        className="rounded-2xl bg-[#0B1020]/70 border border-[#29344A] p-4 sm:p-5 flex flex-col justify-between gap-3"
+                      >
+                        <div>
+                          <span className="font-mono tabular-nums text-xs font-medium text-[#54D6E8]/85">
+                            {topic.index}
+                          </span>
+                          <h3 className="mt-2 text-sm font-medium leading-snug text-[#F5F7FC]/90">
+                            {topic.title}
+                          </h3>
+                        </div>
+                      </div>
+                    ),
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* 7. WORK EXPERIENCE */}
             <section id="experience" className="scroll-mt-20 py-14 sm:py-16">
               <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
                 <div className="max-w-2xl">
@@ -763,95 +861,36 @@ export default function App() {
               </div>
             </section>
 
-            {/* 7. EDUCATION & TRAINING (Formal Education + Cheksiz AI 2026 10 Topics) */}
+            {/* 9. EDUCATION */}
             <section id="education" className="scroll-mt-20 py-14 sm:py-16">
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 space-y-12 reveal-section">
-                <div>
-                  <div className="flex items-center gap-2.5">
-                    <GraduationCap
-                      className="w-5 h-5 text-[#54D6E8]"
-                      aria-hidden="true"
-                    />
-                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                      {content.background.educationTitle}
-                    </h2>
-                  </div>
-
-                  <div className="mt-6 rounded-2xl bg-[#182338] border border-[#29344A] divide-y divide-[#29344A]">
-                    {content.background.education.map((edu) => (
-                      <div
-                        key={`${edu.institution}-${edu.period}`}
-                        className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-                      >
-                        <div>
-                          <h3 className="text-sm sm:text-base font-semibold text-[#F5F7FC]">
-                            {edu.institution}
-                          </h3>
-                          <p className="mt-0.5 text-sm text-[#AAB5C8]">{edu.program}</p>
-                        </div>
-                        <span className="font-mono tabular-nums text-xs text-[#54D6E8] whitespace-nowrap shrink-0">
-                          {edu.period}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
+                <div className="flex items-center gap-2.5">
+                  <GraduationCap
+                    className="w-5 h-5 text-[#54D6E8]"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
+                    {content.background.educationTitle}
+                  </h2>
                 </div>
 
-                <div id="training" className="scroll-mt-20 pt-2">
-                  <div className="max-w-3xl">
-                    <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#F5F7FC]">
-                      {content.training.title}
-                    </h3>
-                    <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
-                      {content.training.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    {content.training.topics.map((topic) =>
-                      topic.linkedProjectId ? (
-                        <button
-                          key={topic.index}
-                          type="button"
-                          onClick={() =>
-                            handleOpenProjectById(topic.linkedProjectId!)
-                          }
-                          className="group rounded-2xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 flex flex-col justify-between gap-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#54D6E8] cursor-pointer"
-                        >
-                          <div>
-                            <span className="font-mono tabular-nums text-xs font-medium text-[#54D6E8]">
-                              {topic.index}
-                            </span>
-                            <h4 className="mt-2 text-sm font-medium leading-snug text-[#F5F7FC] group-hover:text-[#54D6E8] transition-colors">
-                              {topic.title}
-                            </h4>
-                          </div>
-
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B7A1FF] group-hover:text-[#54D6E8] transition-colors">
-                            <span>{content.training.outcomeHint}</span>
-                            <ArrowRight
-                              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </button>
-                      ) : (
-                        <div
-                          key={topic.index}
-                          className="rounded-2xl bg-[#121A2B] border border-[#29344A] p-4 sm:p-5 flex flex-col justify-between gap-3"
-                        >
-                          <div>
-                            <span className="font-mono tabular-nums text-xs font-medium text-[#54D6E8]/85">
-                              {topic.index}
-                            </span>
-                            <h4 className="mt-2 text-sm font-medium leading-snug text-[#F5F7FC]/90">
-                              {topic.title}
-                            </h4>
-                          </div>
-                        </div>
-                      ),
-                    )}
-                  </div>
+                <div className="mt-6 rounded-2xl bg-[#182338] border border-[#29344A] divide-y divide-[#29344A]">
+                  {content.background.education.map((edu) => (
+                    <div
+                      key={`${edu.institution}-${edu.period}`}
+                      className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                    >
+                      <div>
+                        <h3 className="text-sm sm:text-base font-semibold text-[#F5F7FC]">
+                          {edu.institution}
+                        </h3>
+                        <p className="mt-0.5 text-sm text-[#AAB5C8]">{edu.program}</p>
+                      </div>
+                      <span className="font-mono tabular-nums text-xs text-[#54D6E8] whitespace-nowrap shrink-0">
+                        {edu.period}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>

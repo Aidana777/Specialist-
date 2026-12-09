@@ -153,6 +153,10 @@ test('Bilingual SEO metadata, sitemap.xml, and 404 content comply with TZ 5.1', 
     assert.equal(locale.notFound.code, '404');
     assert.ok(locale.notFound.ruLinkLabel.length > 0);
     assert.ok(locale.notFound.enLinkLabel.length > 0);
+    assert.equal(locale.directions.items.length, 3);
+    assert.equal(locale.process.steps.length, 4);
+    assert.ok(locale.training.title.includes('Cheksiz AI 2026'));
+    assert.equal(locale.training.topics.length, 10);
   }
 });
 

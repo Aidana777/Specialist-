@@ -110,6 +110,12 @@ export interface ContactChannel {
   ariaLabel: string;
 }
 
+export interface ProcessStep {
+  step: string;
+  title: string;
+  description: string;
+}
+
 export interface PortfolioLocaleContent {
   meta: {
     title: string;
@@ -149,6 +155,11 @@ export interface PortfolioLocaleContent {
     title: string;
     subtitle: string;
     items: DirectionItem[];
+  };
+  process: {
+    title: string;
+    subtitle: string;
+    steps: ProcessStep[];
   };
   skills: {
     title: string;
@@ -222,10 +233,10 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
       brand: 'AIDANA',
       nav: [
         { id: 'about', label: 'Обо мне' },
-        { id: 'projects', label: 'Портфолио' },
-        { id: 'experience', label: 'Опыт' },
-        { id: 'skills', label: 'Навыки' },
-        { id: 'education', label: 'Образование' },
+        { id: 'directions', label: 'Услуги' },
+        { id: 'projects', label: 'Работы' },
+        { id: 'process', label: 'Процесс' },
+        { id: 'training', label: 'Cheksiz AI' },
       ],
       contactCta: 'Связаться',
       menuOpenLabel: 'Открыть меню навигации',
@@ -274,48 +285,67 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
       ],
     },
     directions: {
-      title: 'Направления работы',
+      title: 'Чем я могу помочь',
       subtitle:
-        'Два равнозначных направления: прикладное использование ИИ и разработка веб-интерфейсов.',
+        'Три практических направления задач для бизнеса, IT-команд и цифровых проектов.',
       items: [
         {
           id: 'ai-tools',
-          title: 'AI-инструменты',
+          title: 'Настройка AI Skills и анализ документов',
           items: [
-            'Постановка задач для ИИ',
-            'Установка и применение AI Skills',
-            'Использование ИИ для обработки информации',
-            'Deep Research',
-          ],
-        },
-        {
-          id: 'doc-analysis',
-          title: 'Анализ документов',
-          items: [
-            'Анализ содержания и структуры',
-            'Проверка информации',
-            'Поиск несоответствий и важных деталей',
-            'Подготовка выводов',
+            'Постановка чётких задач для ИИ и создание рабочих AI Skills («Мозг ИИ отдела»)',
+            'Глубокий поиск и структурирование данных (Deep Research)',
+            'AI-аудит документов: проверка фактов, поиск несоответствий и подготовка выводов',
           ],
         },
         {
           id: 'frontend',
-          title: 'Front-end разработка',
+          title: 'Front-end разработка и доработка сайтов',
           items: [
-            'Создание и улучшение интерфейсов',
-            'HTML, CSS/SCSS, JavaScript, React и Angular',
-            'Адаптивная вёрстка',
-            'REST API и Git',
+            'Создание и улучшение веб-интерфейсов (HTML, CSS/SCSS, Tailwind, JS, React, Angular)',
+            'Адаптивная вёрстка под Mobile, Tablet и Desktop без визуального перегруза',
+            'Подключение REST API и аккуратная работа с кодом в Git',
           ],
         },
         {
           id: 'digital-content',
-          title: 'Digital-контент',
+          title: 'AI-видео и визуальный контент',
           items: [
-            'AI-видео и генерация изображений',
-            'Сценарии и визуальные материалы',
-            'Оформление цифровых проектов',
+            'Разработка идеи, структуры и сценария короткого презентационного ролика',
+            'Генерация сцен, иллюстраций и визуальных материалов (Google Flow, Runway, Pika, DALL·E)',
+            'Сборка итогового видеоролика с субтитрами и голосовой озвучкой',
           ],
+        },
+      ],
+    },
+    process: {
+      title: 'Как я работаю',
+      subtitle:
+        'Понятный пошаговый процесс: от разбора задачи и исходных материалов до проверки готового результата.',
+      steps: [
+        {
+          step: '01',
+          title: 'Бриф и анализ задачи',
+          description:
+            'Изучаю цель, целевую аудиторию, исходные документы и ограничения проекта, чтобы сформулировать точные требования без домыслов.',
+        },
+        {
+          step: '02',
+          title: 'Структура и выбор инструментов',
+          description:
+            'Проектирую логику решения: пользовательский путь интерфейса, регламент и роль AI Skill или сценарий будущего видеоролика.',
+        },
+        {
+          step: '03',
+          title: 'Реализация и итерации',
+          description:
+            'Собираю адаптивный Front-end код, тестирую промпты и правила на реальных кейсах или генерирую и монтирую визуальные сцены.',
+        },
+        {
+          step: '04',
+          title: 'Проверка деталей и результат',
+          description:
+            'Провожу аудит текстов, адаптивности от 375px до десктопа и сценариев использования, передавая структурированный готовый продукт.',
         },
       ],
     },
@@ -370,9 +400,9 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
       ],
     },
     training: {
-      title: 'Cheksiz AI 2026 — практическое обучение работе с искусственным интеллектом',
+      title: 'Чему я научилась · Cheksiz AI 2026',
       subtitle:
-        'Системная программа по применению ИИ в рабочих процессах, исследованиях, аудите документов и создании цифровых продуктов.',
+        'Результаты практического обучения по применению ИИ: от постановки задач и аудита документов до собственных скиллов, видео и сайта.',
       outcomeHint: 'Открыть проект',
       topics: [
         { index: '01', title: 'Как правильно ставить задачу ИИ' },
@@ -824,10 +854,10 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
       brand: 'AIDANA',
       nav: [
         { id: 'about', label: 'About' },
-        { id: 'projects', label: 'Portfolio' },
-        { id: 'experience', label: 'Experience' },
-        { id: 'skills', label: 'Skills' },
-        { id: 'education', label: 'Education' },
+        { id: 'directions', label: 'Services' },
+        { id: 'projects', label: 'Works' },
+        { id: 'process', label: 'Process' },
+        { id: 'training', label: 'Cheksiz AI' },
       ],
       contactCta: 'Contact',
       menuOpenLabel: 'Open navigation menu',
@@ -876,48 +906,67 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
       ],
     },
     directions: {
-      title: 'Focus Areas',
+      title: 'How I Can Help',
       subtitle:
-        'Two equal tracks uniting practical artificial intelligence workflows and modern web interfaces.',
+        'Three practical service areas uniting artificial intelligence workflows, web interfaces, and visual content.',
       items: [
         {
           id: 'ai-tools',
-          title: 'AI Tools',
+          title: 'AI Skills Setup & Document Analysis',
           items: [
-            'Framing structured tasks for AI',
-            'Installing and applying AI Skills',
-            'Using AI for information processing',
-            'Deep Research',
-          ],
-        },
-        {
-          id: 'doc-analysis',
-          title: 'Document Analysis',
-          items: [
-            'Analyzing content and document structure',
-            'Information verification',
-            'Spotting discrepancies and key details',
-            'Preparing concise takeaways',
+            'Framing structured prompts and building role-based AI Skills (Department AI Brain)',
+            'Deep Research and structured information synthesis',
+            'AI document audit: verifying consistency, spotting discrepancies, and drafting summaries',
           ],
         },
         {
           id: 'frontend',
-          title: 'Front-end Development',
+          title: 'Front-end Development & Website Refinement',
           items: [
-            'Building and refining web interfaces',
-            'HTML, CSS/SCSS, JavaScript, React and Angular',
-            'Responsive layout engineering',
-            'REST API and Git',
+            'Building and refining web interfaces (HTML, CSS/SCSS, Tailwind, JS, React, Angular)',
+            'Responsive layouts across Mobile, Tablet, and Desktop without visual clutter',
+            'Integrating REST APIs and maintaining clean Git workflows',
           ],
         },
         {
           id: 'digital-content',
-          title: 'Digital Content',
+          title: 'AI Video & Visual Content Creation',
           items: [
-            'AI video and image generation',
-            'Scripts and visual materials',
-            'Digital project presentation',
+            'Concept development, structure, and scriptwriting for short showcase videos',
+            'Generating visual scenes and artwork (Google Flow, Runway, Pika, DALL·E)',
+            'Assembling final video presentations with synchronized subtitles and voiceover',
           ],
+        },
+      ],
+    },
+    process: {
+      title: 'My Work Process',
+      subtitle:
+        'A transparent four-step workflow from analyzing requirements to delivering a verified result.',
+      steps: [
+        {
+          step: '01',
+          title: 'Brief & Task Analysis',
+          description:
+            'Review the goal, audience, source documents, and technical constraints to clarify exact requirements without guesswork.',
+        },
+        {
+          step: '02',
+          title: 'Structure & Tool Selection',
+          description:
+            'Outline user flows for web UI, strict role instructions for an AI Skill, or a visual storyboard for a video reel.',
+        },
+        {
+          step: '03',
+          title: 'Build & Iteration',
+          description:
+            'Implement responsive Front-end code, test prompts against real inputs, or generate and refine visual scenes.',
+        },
+        {
+          step: '04',
+          title: 'Quality Review & Delivery',
+          description:
+            'Audit copy consistency, test responsiveness across 375px–1440px screens, and hand over a clear working solution.',
         },
       ],
     },
@@ -972,9 +1021,9 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
       ],
     },
     training: {
-      title: 'Cheksiz AI 2026 — Practical Training in Artificial Intelligence',
+      title: 'What I Learned · Cheksiz AI 2026',
       subtitle:
-        'Structured hands-on program focused on integrating AI into workflows, research, document auditing, and digital product creation.',
+        'Practical training outcomes in applied AI: from task framing and document audits to custom skills, video, and a live website.',
       outcomeHint: 'Open project',
       topics: [
         { index: '01', title: 'How to properly frame a task for AI' },
