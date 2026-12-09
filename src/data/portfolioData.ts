@@ -26,6 +26,7 @@ export interface SkillGroup {
 export interface TrainingTopic {
   index: string;
   title: string;
+  detail?: string;
   linkedProjectId?: ProjectId;
 }
 
@@ -293,8 +294,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           id: 'ai-tools',
           title: 'Настройка AI Skills и анализ документов',
           items: [
-            'Постановка чётких задач для ИИ и создание рабочих AI Skills («Мозг ИИ отдела»)',
-            'Глубокий поиск и структурирование данных (Deep Research)',
+            'Постановка чётких задач для ИИ и создание AI Skills («Мозг ИИ отдела») в Claude и ChatGPT',
+            'Сравнение и тестирование промптов и моделей через Arena.ai и Deep Research',
             'AI-аудит документов: проверка фактов, поиск несоответствий и подготовка выводов',
           ],
         },
@@ -312,8 +313,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           title: 'AI-видео и визуальный контент',
           items: [
             'Разработка идеи, структуры и сценария короткого презентационного ролика',
-            'Генерация сцен, иллюстраций и визуальных материалов (Google Flow, Runway, Pika, DALL·E)',
-            'Сборка итогового видеоролика с субтитрами и голосовой озвучкой',
+            'Генерация изображений, сцен и озвучки (Google Flow, Kling AI, Nano Banana, ElevenLabs)',
+            'Монтаж и оформление видеороликов с субтитрами (CapCut, Edits)',
           ],
         },
       ],
@@ -372,14 +373,15 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           id: 'ai',
           title: 'AI и генеративные инструменты',
           items: [
-            'Fusion Brain',
-            'Gen-2',
-            'Runway',
-            'Pika',
-            'DALL·E',
-            'Stable Diffusion',
-            'Rytr',
-            'Инструменты ИИ для анализа и подготовки материалов',
+            'Claude / ChatGPT',
+            'Arena.ai',
+            'Google Flow (flow.google)',
+            'Kling AI',
+            'Nano Banana',
+            'ElevenLabs',
+            'CapCut',
+            'Edits',
+            'Runway · Pika · DALL·E · Stable Diffusion · Fusion Brain · Rytr',
           ],
         },
         {
@@ -402,34 +404,63 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
     training: {
       title: 'Чему я научилась · Cheksiz AI 2026',
       subtitle:
-        'Результаты практического обучения по применению ИИ: от постановки задач и аудита документов до собственных скиллов, видео и сайта.',
+        'Пройденные модули курса Cheksiz AI 2026: от постановки задач и SKILL.MD до генерации изображений, киноязыка, видео, вайбкодинга и финального проекта.',
       outcomeHint: 'Открыть проект',
       topics: [
-        { index: '01', title: 'Как правильно ставить задачу ИИ' },
-        { index: '02', title: 'Установка скилла' },
-        { index: '03', title: 'Работа со скиллом' },
+        {
+          index: '01',
+          title: 'Постановка задач ИИ',
+          detail: 'Промпты и цели',
+        },
+        {
+          index: '02',
+          title: 'AI-аудит документов и Deep Research',
+          detail: 'Анализ и отчёты',
+        },
+        {
+          index: '03',
+          title: 'Создание SKILL.MD и Мозг ИИ отдела',
+          detail: 'Урок 7 · Скиллы',
+          linkedProjectId: 'custom-ai-skill',
+        },
         {
           index: '04',
-          title: 'Мозг ИИ своего отдела',
-          linkedProjectId: 'custom-ai-skill',
-        },
-        { index: '05', title: 'AI-аудит документов' },
-        { index: '06', title: 'Deep Research' },
-        { index: '07', title: 'Создание видео' },
-        {
-          index: '08',
-          title: 'Создание собственного скилла',
-          linkedProjectId: 'custom-ai-skill',
+          title: 'AI по профилям',
+          detail: '4 урока',
         },
         {
-          index: '09',
-          title: 'Создание собственного ролика',
+          index: '05',
+          title: 'Генерация изображений',
+          detail: '4 урока',
+        },
+        {
+          index: '06',
+          title: 'Видео и аудио для контента',
+          detail: '8 уроков',
           linkedProjectId: 'custom-ai-video',
         },
         {
-          index: '10',
-          title: 'Создание собственного сайта',
+          index: '07',
+          title: 'Киноязык',
+          detail: '5 уроков',
+          linkedProjectId: 'custom-ai-video',
+        },
+        {
+          index: '08',
+          title: 'Идеи и сценарий',
+          detail: '4 урока',
+          linkedProjectId: 'custom-ai-video',
+        },
+        {
+          index: '09',
+          title: 'Вайбкодинг',
+          detail: '15 уроков',
           linkedProjectId: 'custom-website',
+        },
+        {
+          index: '10',
+          title: 'Специализация — фин. проект',
+          detail: '1 урок',
         },
       ],
     },
@@ -914,8 +945,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           id: 'ai-tools',
           title: 'AI Skills Setup & Document Analysis',
           items: [
-            'Framing structured prompts and building role-based AI Skills (Department AI Brain)',
-            'Deep Research and structured information synthesis',
+            'Framing structured prompts and building AI Skills (Department AI Brain) in Claude & ChatGPT',
+            'Prompt evaluation and model comparison in Arena.ai plus Deep Research synthesis',
             'AI document audit: verifying consistency, spotting discrepancies, and drafting summaries',
           ],
         },
@@ -933,8 +964,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           title: 'AI Video & Visual Content Creation',
           items: [
             'Concept development, structure, and scriptwriting for short showcase videos',
-            'Generating visual scenes and artwork (Google Flow, Runway, Pika, DALL·E)',
-            'Assembling final video presentations with synchronized subtitles and voiceover',
+            'Generating visual scenes, images, and speech (Google Flow, Kling AI, Nano Banana, ElevenLabs)',
+            'Editing and assembling showcase reels with subtitles and voiceover (CapCut, Edits)',
           ],
         },
       ],
@@ -993,14 +1024,15 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           id: 'ai',
           title: 'AI & Generative Tools',
           items: [
-            'Fusion Brain',
-            'Gen-2',
-            'Runway',
-            'Pika',
-            'DALL·E',
-            'Stable Diffusion',
-            'Rytr',
-            'AI tools for analysis and content preparation',
+            'Claude / ChatGPT',
+            'Arena.ai',
+            'Google Flow (flow.google)',
+            'Kling AI',
+            'Nano Banana',
+            'ElevenLabs',
+            'CapCut',
+            'Edits',
+            'Runway · Pika · DALL·E · Stable Diffusion · Fusion Brain · Rytr',
           ],
         },
         {
@@ -1023,34 +1055,63 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
     training: {
       title: 'What I Learned · Cheksiz AI 2026',
       subtitle:
-        'Practical training outcomes in applied AI: from task framing and document audits to custom skills, video, and a live website.',
+        'Completed Cheksiz AI 2026 curriculum modules: from task framing and SKILL.MD to image generation, film language, video/audio, vibe coding, and final project.',
       outcomeHint: 'Open project',
       topics: [
-        { index: '01', title: 'How to properly frame a task for AI' },
-        { index: '02', title: 'Installing an AI Skill' },
-        { index: '03', title: 'Working with an AI Skill' },
+        {
+          index: '01',
+          title: 'Framing Tasks for AI',
+          detail: 'Prompts & goals',
+        },
+        {
+          index: '02',
+          title: 'AI Document Audit & Deep Research',
+          detail: 'Analysis & reports',
+        },
+        {
+          index: '03',
+          title: 'Creating SKILL.MD & Department AI Brain',
+          detail: 'Lesson 7 · AI Skills',
+          linkedProjectId: 'custom-ai-skill',
+        },
         {
           index: '04',
-          title: 'AI Brain for Your Department',
-          linkedProjectId: 'custom-ai-skill',
-        },
-        { index: '05', title: 'AI Document Audit' },
-        { index: '06', title: 'Deep Research' },
-        { index: '07', title: 'Video Creation' },
-        {
-          index: '08',
-          title: 'Creating a Custom AI Skill',
-          linkedProjectId: 'custom-ai-skill',
+          title: 'AI by Profiles',
+          detail: '4 lessons',
         },
         {
-          index: '09',
-          title: 'Creating a Custom AI Video',
+          index: '05',
+          title: 'Image Generation',
+          detail: '4 lessons',
+        },
+        {
+          index: '06',
+          title: 'Video & Audio for Content',
+          detail: '8 lessons',
           linkedProjectId: 'custom-ai-video',
         },
         {
-          index: '10',
-          title: 'Building a Custom Website',
+          index: '07',
+          title: 'Film Language',
+          detail: '5 lessons',
+          linkedProjectId: 'custom-ai-video',
+        },
+        {
+          index: '08',
+          title: 'Ideas & Scriptwriting',
+          detail: '4 lessons',
+          linkedProjectId: 'custom-ai-video',
+        },
+        {
+          index: '09',
+          title: 'Vibe Coding',
+          detail: '15 lessons',
           linkedProjectId: 'custom-website',
+        },
+        {
+          index: '10',
+          title: 'Specialization — Final Project',
+          detail: '1 lesson',
         },
       ],
     },

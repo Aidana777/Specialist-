@@ -729,9 +729,21 @@ export default function App() {
                         className="group rounded-2xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 flex flex-col justify-between gap-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#54D6E8] cursor-pointer"
                       >
                         <div>
-                          <span className="font-mono tabular-nums text-xs font-medium text-[#54D6E8]">
-                            {topic.index}
-                          </span>
+                          <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums">
+                            <span className="font-medium text-[#54D6E8]">
+                              {topic.index}
+                            </span>
+                            {topic.detail && (
+                              <>
+                                <span className="text-[#29344A]" aria-hidden="true">
+                                  ·
+                                </span>
+                                <span className="font-sans text-[#AAB5C8]">
+                                  {topic.detail}
+                                </span>
+                              </>
+                            )}
+                          </div>
                           <h3 className="mt-2 text-sm font-medium leading-snug text-[#F5F7FC] group-hover:text-[#54D6E8] transition-colors">
                             {topic.title}
                           </h3>
@@ -751,9 +763,21 @@ export default function App() {
                         className="rounded-2xl bg-[#0B1020]/70 border border-[#29344A] p-4 sm:p-5 flex flex-col justify-between gap-3"
                       >
                         <div>
-                          <span className="font-mono tabular-nums text-xs font-medium text-[#54D6E8]/85">
-                            {topic.index}
-                          </span>
+                          <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums">
+                            <span className="font-medium text-[#54D6E8]/85">
+                              {topic.index}
+                            </span>
+                            {topic.detail && (
+                              <>
+                                <span className="text-[#29344A]" aria-hidden="true">
+                                  ·
+                                </span>
+                                <span className="font-sans text-[#AAB5C8]">
+                                  {topic.detail}
+                                </span>
+                              </>
+                            )}
+                          </div>
                           <h3 className="mt-2 text-sm font-medium leading-snug text-[#F5F7FC]/90">
                             {topic.title}
                           </h3>
