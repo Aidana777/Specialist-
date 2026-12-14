@@ -506,8 +506,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             'Готовое техническое задание на магазин и интерактивное превью витрины по внешней ссылке.',
           tools: ['Angular (ТЗ)', 'TypeScript (ТЗ)', 'SCSS (ТЗ)', 'UI/UX'],
           demoUrl: 'https://aura-alpha-rose.vercel.app/',
-          imageSrc: '/src/assets/images/project_cheksyz_jewelry_1796447963089.jpg',
-          imageAlt: 'Минималистичная презентация ювелирных украшений Cheksiz Jewelry',
+          imageSrc: '/assets/aistudio/image_5dcb6269.png',
+          imageAlt: 'Скриншот сайта ювелирного магазина AURA — свет цельного золота и каталог украшений',
           specTabs: [
             {
               id: 'catalog',
@@ -668,8 +668,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             'Опубликованный сайт lime-course-compass.lovable.app и интерактивный просмотр трёх размеров экрана внутри модального окна.',
           tools: ['React', 'TypeScript', 'Tailwind CSS', 'Adaptive UI'],
           demoUrl: 'https://lime-course-compass.lovable.app/',
-          imageSrc: '/src/assets/images/course_frontend_cover_1796449527875.jpg',
-          imageAlt: 'Синхронизированный адаптивный интерфейс собственного веб-проекта на мониторе, планшете и смартфоне',
+          imageSrc: '/assets/aistudio/image_a96f9b7d.png',
+          imageAlt: 'Скриншот сайта Cheksyz AI — курсы по программированию, аналитике и AI',
           websitePreview: true,
           workBreakdown: [
             {
@@ -1157,8 +1157,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             'Complete store specification paired with a live interactive storefront preview.',
           tools: ['Angular (Spec)', 'TypeScript (Spec)', 'SCSS (Spec)', 'UI/UX'],
           demoUrl: 'https://aura-alpha-rose.vercel.app/',
-          imageSrc: '/src/assets/images/project_cheksyz_jewelry_1796447963089.jpg',
-          imageAlt: 'Minimalist jewelry showcase for Cheksiz Jewelry',
+          imageSrc: '/assets/aistudio/image_5dcb6269.png',
+          imageAlt: 'Live website screenshot of the AURA fine jewelry store',
           specTabs: [
             {
               id: 'catalog',
@@ -1319,8 +1319,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             'Live deployed website at lime-course-compass.lovable.app plus an interactive 3-breakpoint preview inside this modal.',
           tools: ['React', 'TypeScript', 'Tailwind CSS', 'Adaptive UI'],
           demoUrl: 'https://lime-course-compass.lovable.app/',
-          imageSrc: '/src/assets/images/course_frontend_cover_1796449527875.jpg',
-          imageAlt: 'Synchronized responsive course website across desktop, tablet, and mobile devices',
+          imageSrc: '/assets/aistudio/image_a96f9b7d.png',
+          imageAlt: 'Live website screenshot of the Cheksyz AI IT and AI courses platform',
           websitePreview: true,
           workBreakdown: [
             {

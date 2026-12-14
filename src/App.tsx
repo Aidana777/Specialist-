@@ -621,6 +621,7 @@ export default function App() {
                             imageAlt={project.imageAlt}
                             title={project.title}
                             isVideo={Boolean(project.videoScenes?.length)}
+                            siteUrl={project.demoUrl}
                           />
 
                           <p className="mt-4 text-xs text-[#AAB5C8] flex flex-wrap items-center gap-x-2 gap-y-1">

@@ -491,10 +491,12 @@ function CourseCoverImage({
   src,
   alt,
   title,
+  fit = 'cover',
 }: {
   src: string;
   alt: string;
   title: string;
+  fit?: 'cover' | 'contain';
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -515,7 +517,9 @@ function CourseCoverImage({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="w-full h-full object-cover"
+      className={`w-full h-full ${
+        fit === 'contain' ? 'object-contain bg-white' : 'object-cover'
+      }`}
     />
   );
 }
@@ -847,11 +851,12 @@ export function CourseWebsiteShowcase({ language }: CourseWebsiteShowcaseProps) 
                 className={`${viewport === 'desktop' ? 'lg:col-span-5' : ''} rounded-2xl bg-[#121A2B] border border-[#29344A] p-5 flex flex-col justify-between gap-4`}
               >
                 <div className="space-y-3">
-                  <div className="aspect-[16/9] rounded-xl overflow-hidden border border-[#29344A] bg-[#0B1020]">
+                  <div className="aspect-[16/9] rounded-xl overflow-hidden border border-[#29344A] bg-white">
                     <CourseCoverImage
-                      src="/src/assets/images/course_frontend_cover_1796449527875.jpg"
+                      src="/assets/aistudio/image_a96f9b7d.png"
                       alt={t.courses[1].imageAlt}
                       title={t.courses[1].title}
+                      fit="contain"
                     />
                   </div>
                   <div

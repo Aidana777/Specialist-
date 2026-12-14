@@ -190,6 +190,7 @@ export function ProjectModal({
               imageSrc={project.imageSrc}
               imageAlt={project.imageAlt}
               title={project.title}
+              siteUrl={project.demoUrl}
             />
           )}
         </div>
