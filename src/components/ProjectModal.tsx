@@ -37,12 +37,10 @@ export function ProjectModal({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  const [activeAuditIdx, setActiveAuditIdx] = useState(0);
   const [activeSkillIdx, setActiveSkillIdx] = useState(0);
   const [activeSpecIdx, setActiveSpecIdx] = useState(0);
 
   useEffect(() => {
-    setActiveAuditIdx(0);
     setActiveSkillIdx(0);
     setActiveSpecIdx(0);
   }, [project?.id]);
@@ -102,7 +100,6 @@ export function ProjectModal({
 
   if (!project) return null;
 
-  const activeAuditCase = project.auditCases?.[activeAuditIdx];
   const activeSkillExample = project.skillExamples?.[activeSkillIdx];
   const activeSpecTab = project.specTabs?.[activeSpecIdx];
 
@@ -227,85 +224,6 @@ export function ProjectModal({
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {/* Interactive Document Audit Examples */}
-        {project.auditCases && activeAuditCase && (
-          <div className="mt-6 pt-6 border-t border-[#29344A] space-y-4">
-            <div className="flex flex-wrap gap-1.5 p-1 rounded-xl bg-[#0B1020] border border-[#29344A]">
-              {project.auditCases.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={idx === activeAuditIdx}
-                  onClick={() => setActiveAuditIdx(idx)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                    idx === activeAuditIdx
-                      ? 'bg-[#182338] text-[#54D6E8]'
-                      : 'text-[#AAB5C8] hover:text-[#F5F7FC]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeAuditCase.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="rounded-xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                  <h4 className="text-sm font-semibold text-[#F5F7FC]">
-                    {activeAuditCase.documentType}
-                  </h4>
-                  <span className="text-xs text-[#B7A1FF]">
-                    {activeAuditCase.sampleDataBadge}
-                  </span>
-                </div>
-
-                <div className="rounded-lg bg-[#0B1020] border border-[#29344A] p-3.5">
-                  <div className="text-xs font-medium text-[#AAB5C8]">
-                    {language === 'ru' ? 'Исходный фрагмент' : 'Input Excerpt'}
-                  </div>
-                  <p className="mt-1 text-xs sm:text-sm text-[#F5F7FC]/85 leading-relaxed">
-                    {activeAuditCase.inputExcerpt}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="text-xs font-medium text-[#54D6E8]">
-                    {language === 'ru'
-                      ? 'Выявленные несоответствия'
-                      : 'Identified Discrepancies'}
-                  </div>
-                  <ul className="mt-2 space-y-1.5 text-xs sm:text-sm text-[#F5F7FC]/90">
-                    {activeAuditCase.findings.map((finding) => (
-                      <li key={finding} className="flex items-start gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="font-mono text-xs text-[#8B5CF6] shrink-0"
-                        >
-                          —
-                        </span>
-                        <span>{finding}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-3 border-t border-[#29344A]">
-                  <p className="text-xs sm:text-sm font-medium text-[#54D6E8]">
-                    {activeAuditCase.conclusion}
-                  </p>
-                </div>
-              </motion.div>
-            </AnimatePresence>
           </div>
         )}
 
@@ -442,11 +360,6 @@ export function ProjectModal({
             <p className="mt-1.5 text-sm font-medium text-[#54D6E8]">
               {project.tools.join(' · ')}
             </p>
-            {project.toolsNote && (
-              <p className="mt-1 text-xs leading-relaxed text-[#AAB5C8]">
-                {project.toolsNote}
-              </p>
-            )}
           </div>
 
           <div>

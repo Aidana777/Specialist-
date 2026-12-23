@@ -5,29 +5,28 @@
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-bg-primary: #0B1020;
-  --color-bg-secondary: #121A2B;
-  --color-surface-card: #182338;
+  --color-bg-primary: #03040A;
+  --color-bg-secondary: #070B18;
+  --color-surface-glass: rgba(14, 19, 36, 0.62);
   --color-text-primary: #F5F7FC;
   --color-text-secondary: #AAB5C8;
   --color-accent-violet: #8B5CF6;
-  --color-accent-cyan: #54D6E8;
-  --color-accent-lavender: #B7A1FF;
-  --color-border-subtle: #29344A;
+  --color-accent-cyan: #22D3EE;
+  --color-accent-lavender: #C084FC;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #0B1020;
+    background-color: #03040A;
     color: #F5F7FC;
     font-family: var(--font-sans);
     color-scheme: dark;
   }
 
   body {
-    overflow-x: hidden;
-    background-color: #0B1020;
+    overflow-x: clip;
+    background-color: #03040A;
     color: #F5F7FC;
     letter-spacing: 0.01em;
   }
@@ -38,7 +37,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #54D6E8;
+    outline: 2px solid #22D3EE;
     outline-offset: 2px;
   }
 }
@@ -47,29 +46,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Smooth GPU-composited reveal animation */
-@keyframes fadeSlideUp {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.reveal-section {
-  animation: fadeSlideUp 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .reveal-section {
-    animation: none !important;
   }
 
   *,

@@ -33,7 +33,7 @@ test('RU and EN portfolio locales share identical project IDs and valid live lin
     const locale = PORTFOLIO_CONTENT[lang];
     assert.ok(locale.hero.pillars.length === 2);
     assert.ok(locale.hero.primaryCta.length > 0);
-    assert.ok(locale.hero.resumeCta.length > 0);
+    assert.ok(locale.moreAbout.resumeDownloadLabel.length > 0);
 
     for (const project of locale.portfolio.projects) {
       assert.ok(project.role.trim().length > 0, `${lang}:${project.id} missing role`);
@@ -153,10 +153,31 @@ test('Bilingual SEO metadata, sitemap.xml, and 404 content comply with TZ 5.1', 
     assert.equal(locale.notFound.code, '404');
     assert.ok(locale.notFound.ruLinkLabel.length > 0);
     assert.ok(locale.notFound.enLinkLabel.length > 0);
+    assert.ok(locale.hero.promptText.length > 0);
+    assert.ok(locale.hero.skipLabel.length > 0);
+    assert.ok(locale.about.statement.trim().length > 0);
+    assert.ok(locale.portfolio.closePlanetLabel.length > 0);
+    assert.ok(locale.portfolio.orbitHintLabel.length > 0);
     assert.equal(locale.directions.items.length, 3);
     assert.equal(locale.process.steps.length, 4);
-    assert.ok(locale.training.title.includes('Cheksiz AI 2026'));
-    assert.equal(locale.training.topics.length, 10);
+    assert.ok(locale.training.subtitle.includes('Cheksiz AI 2026'));
+    assert.equal(locale.training.topics.length, 5);
+    assert.ok(locale.contacts.finaleWord.trim().length > 0);
+    assert.ok(locale.contacts.telegramCta.length > 0);
+
+    for (const p of locale.portfolio.projects) {
+      assert.ok(p.brief.task.length > 0);
+      assert.ok(p.brief.tool.length > 0);
+      assert.ok(p.brief.result.length > 0);
+    }
+
+    const serialized = JSON.stringify(locale);
+    assert.equal(/cheksyz/i.test(serialized), false, `Found Cheksyz typo in ${lang}`);
+    assert.equal(
+      /fusion brain[^"]*(анализа данных|data analysis)/i.test(serialized),
+      false,
+      `Found outdated Fusion Brain description in ${lang}`,
+    );
   }
 });
 

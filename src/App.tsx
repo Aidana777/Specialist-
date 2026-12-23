@@ -3,22 +3,17 @@ import {
   ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  Award,
-  Bot,
-  Code2,
+  ChevronDown,
   Download,
   ExternalLink,
-  FileSearch,
   Github,
-  GraduationCap,
   Linkedin,
   Mail,
   MessageCircle,
   Phone,
   Send,
-  Sparkles,
 } from 'lucide-react';
-import { MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ContactChannel,
   Language,
@@ -27,15 +22,13 @@ import {
   ProjectId,
 } from './data/portfolioData';
 import { Header } from './components/Header';
-import { HeroSceneFallback } from './components/HeroSceneFallback';
-import { ProjectVisual } from './components/ProjectVisual';
+import { StarfieldBackdrop } from './components/StarfieldBackdrop';
+import { UniverseIntro } from './components/UniverseIntro';
+import { PlanetWorksOrbit } from './components/PlanetWorksOrbit';
+import { LearningNodes } from './components/LearningNodes';
+import { WorkProcessRocket } from './components/WorkProcessRocket';
+import { StarWordFinale } from './components/StarWordFinale';
 import { preloadReelAudio, startReelAudioSync } from './utils/reelAudio';
-
-const ThreeHeroScene = lazy(() =>
-  import('./components/ThreeHeroScene').then((m) => ({
-    default: m.ThreeHeroScene,
-  })),
-);
 
 const ProjectModal = lazy(() =>
   import('./components/ProjectModal').then((m) => ({
@@ -47,17 +40,16 @@ const LANG_STORAGE_KEY = 'aidana_portfolio_lang';
 
 const SECTION_IDS = [
   'hero',
+  'projects',
+  'training',
   'about',
   'directions',
-  'projects',
   'process',
-  'training',
-  'experience',
-  'skills',
-  'education',
-  'achievements',
+  'more-about',
   'contacts',
 ];
+
+const REVEAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 function getSavedLanguage(): Language {
   try {
@@ -94,31 +86,18 @@ function resolveRouteState(): { lang: Language; notFound: boolean } {
   return { lang: getSavedLanguage(), notFound: true };
 }
 
-function DirectionIcon({ id }: { id: string }) {
-  switch (id) {
-    case 'ai-tools':
-      return <Bot className="w-5 h-5 text-[#54D6E8]" aria-hidden="true" />;
-    case 'doc-analysis':
-      return <FileSearch className="w-5 h-5 text-[#B7A1FF]" aria-hidden="true" />;
-    case 'frontend':
-      return <Code2 className="w-5 h-5 text-[#54D6E8]" aria-hidden="true" />;
-    default:
-      return <Sparkles className="w-5 h-5 text-[#B7A1FF]" aria-hidden="true" />;
-  }
-}
-
 function ChannelIcon({ id }: { id: ContactChannel['id'] }) {
   switch (id) {
     case 'email':
-      return <Mail className="w-4 h-4 text-[#54D6E8]" aria-hidden="true" />;
+      return <Mail className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />;
     case 'whatsapp':
-      return <MessageCircle className="w-4 h-4 text-[#54D6E8]" aria-hidden="true" />;
+      return <MessageCircle className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />;
     case 'telegram':
-      return <Send className="w-4 h-4 text-[#B7A1FF]" aria-hidden="true" />;
+      return <Send className="w-4 h-4 text-[#C084FC]" aria-hidden="true" />;
     case 'phone':
-      return <Phone className="w-4 h-4 text-[#B7A1FF]" aria-hidden="true" />;
+      return <Phone className="w-4 h-4 text-[#C084FC]" aria-hidden="true" />;
     case 'linkedin':
-      return <Linkedin className="w-4 h-4 text-[#54D6E8]" aria-hidden="true" />;
+      return <Linkedin className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />;
     case 'github':
       return <Github className="w-4 h-4 text-[#F5F7FC]" aria-hidden="true" />;
   }
@@ -132,23 +111,17 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(
     null,
   );
-  const [portraitFailed, setPortraitFailed] = useState(false);
-  const [mount3D, setMount3D] = useState(false);
+  const [heroPortraitFailed, setHeroPortraitFailed] = useState(false);
+  const [aboutPortraitFailed, setAboutPortraitFailed] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+  const [selectedPlanetId, setSelectedPlanetId] = useState<ProjectId | null>(null);
 
   const content = PORTFOLIO_CONTENT[language];
-
-  // Defer 3D chunk loading until after initial Hero text/portrait render
-  useEffect(() => {
-    let timerId: number | undefined;
-    const rafId = requestAnimationFrame(() => {
-      timerId = window.setTimeout(() => setMount3D(true), 80);
-    });
-    return () => {
-      cancelAnimationFrame(rafId);
-      if (timerId !== undefined) clearTimeout(timerId);
-    };
-  }, []);
+  const telegramHref =
+    content.contacts.channels.find((c) => c.id === 'telegram')?.href ??
+    'https://t.me/+996555270399';
 
   // Sync browser Back/Forward navigation across /ru, /en, and 404
   useEffect(() => {
@@ -164,7 +137,7 @@ export default function App() {
   // Track scroll position for floating Back-to-Top button
   useEffect(() => {
     const onScroll = () => {
-      setShowBackToTop(window.scrollY > 480);
+      setShowBackToTop(window.scrollY > 520);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -199,7 +172,14 @@ export default function App() {
     );
     setMetaContent('meta[name="twitter:title"]', content.meta.title);
     setMetaContent('meta[name="twitter:description"]', content.meta.description);
-  }, [language, isNotFound, content.meta.title, content.meta.description, content.notFound.code, content.notFound.title]);
+  }, [
+    language,
+    isNotFound,
+    content.meta.title,
+    content.meta.description,
+    content.notFound.code,
+    content.notFound.title,
+  ]);
 
   // Scroll initial hash into view cleanly on /ru or /en load
   useEffect(() => {
@@ -261,6 +241,7 @@ export default function App() {
   };
 
   const openProjectWithGesture = (project: PortfolioProject) => {
+    setSelectedPlanetId(null);
     if (project.videoScenes && project.videoScenes.length > 0) {
       startReelAudioSync(language, 0);
     }
@@ -284,15 +265,21 @@ export default function App() {
       selectedProject
     : null;
 
-  const githubChannel = content.contacts.channels.find((c) => c.id === 'github');
-  const linkedinChannel = content.contacts.channels.find(
-    (c) => c.id === 'linkedin',
-  );
-
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#0B1020] text-[#F5F7FC] flex flex-col">
-        <Header
+      <div className="min-h-screen bg-[#03040A] text-[#F5F7FC] flex flex-col overflow-x-clip relative">
+        <StarfieldBackdrop />
+
+        {!isNotFound && !introDone && (
+          <UniverseIntro
+            promptText={content.hero.promptText}
+            skipLabel={content.hero.skipLabel}
+            onComplete={() => setIntroDone(true)}
+          />
+        )}
+
+        <div className="relative z-10 flex flex-col flex-1">
+          <Header
           brand={content.header.brand}
           nav={isNotFound ? [] : content.header.nav}
           contactCta={content.header.contactCta}
@@ -306,8 +293,8 @@ export default function App() {
 
         {isNotFound ? (
           <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-20">
-            <div className="max-w-lg w-full rounded-2xl bg-[#182338] border border-[#29344A] p-8 text-center space-y-5">
-              <p className="font-mono text-sm font-semibold text-[#54D6E8]">
+            <div className="max-w-lg w-full rounded-3xl bg-[#0E1324]/70 backdrop-blur-xl border border-white/10 p-8 text-center space-y-5">
+              <p className="font-mono text-sm font-semibold text-[#22D3EE]">
                 {content.notFound.code}
               </p>
               <h1 className="text-2xl sm:text-3xl font-semibold text-[#F5F7FC]">
@@ -323,7 +310,7 @@ export default function App() {
                     e.preventDefault();
                     navigateToLocale('ru');
                   }}
-                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#8B5CF6] text-[#F5F7FC] text-sm font-semibold hover:bg-[#7C3AED] transition-colors"
+                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-[#8B5CF6] text-[#F5F7FC] text-sm font-semibold hover:bg-[#9D4EDD] transition-colors whitespace-nowrap"
                 >
                   {content.notFound.ruLinkLabel}
                 </a>
@@ -333,7 +320,7 @@ export default function App() {
                     e.preventDefault();
                     navigateToLocale('en');
                   }}
-                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-[#29344A] bg-[#121A2B] text-[#F5F7FC] text-sm font-medium hover:border-[#54D6E8] hover:text-[#54D6E8] transition-colors"
+                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-white/15 bg-white/5 text-[#F5F7FC] text-sm font-medium hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors whitespace-nowrap"
                 >
                   {content.notFound.enLinkLabel}
                 </a>
@@ -342,660 +329,495 @@ export default function App() {
           </main>
         ) : (
           <main className="flex-1">
-            {/* 1. HERO: Desktop [Photo | Center Text | 3D], Mobile [1. Text -> 2. Photo -> 3. 3D] */}
+            {/* 1. HERO: NAME, TAGLINE, 2 BUTTONS + GLOWING ORBITAL PORTRAIT */}
             <section
               id="hero"
-              className="relative scroll-mt-20 overflow-hidden pt-8 pb-12 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20"
+              className="relative scroll-mt-20 overflow-hidden pt-12 pb-18 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-24 -right-24 w-[420px] h-[420px] rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.14),rgba(84,214,232,0.06)_55%,transparent_72%)] blur-2xl z-0"
-              />
               <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-7">
-                  {/* LEFT ON DESKTOP / 2ND ON MOBILE: Approved Portrait Photo */}
-                  <div className="order-2 lg:order-1 lg:col-span-3 flex justify-center lg:justify-start">
-                    <div className="w-44 sm:w-52 lg:w-full max-w-[260px] aspect-[3/4] rounded-2xl overflow-hidden border border-[#29344A] bg-[#121A2B]">
-                      {portraitFailed ? (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#182338] to-[#0B1020]">
-                          <span className="font-display text-lg font-semibold text-[#54D6E8]">
+                <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+                  {/* Left: Name, Headline, Buttons */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, ease: REVEAL_EASE }}
+                    className="order-2 lg:order-1 lg:col-span-7 space-y-6 min-w-0"
+                  >
+                    <p className="text-xs sm:text-sm font-medium tracking-wide text-[#AAB5C8]">
+                      <span className="text-[#22D3EE]">{content.hero.pillars[0]}</span>
+                      <span className="mx-2 text-white/25" aria-hidden="true">
+                        ·
+                      </span>
+                      <span className="text-[#C084FC]">{content.hero.pillars[1]}</span>
+                    </p>
+
+                    <h1 className="text-[clamp(2.15rem,5vw,3.85rem)] font-semibold leading-[1.06] tracking-tight text-[#F5F7FC] break-words">
+                      {content.hero.name}
+                    </h1>
+
+                    <p className="text-lg sm:text-2xl leading-relaxed text-[#F5F7FC]/88 max-w-xl">
+                      {content.hero.headline}
+                    </p>
+
+                    <div className="pt-2 flex flex-wrap items-center gap-3.5">
+                      <a
+                        href="#projects"
+                        className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#8B5CF6] text-[#F5F7FC] text-sm font-semibold shadow-[0_0_30px_-6px_rgba(139,92,246,0.8)] hover:bg-[#9D4EDD] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0"
+                      >
+                        <span>{content.hero.primaryCta}</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </a>
+
+                      <a
+                        href="#contacts"
+                        className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl border border-white/15 bg-[#0E1324]/60 backdrop-blur-xl text-[#F5F7FC] text-sm font-medium hover:border-[#22D3EE]/70 hover:text-[#22D3EE] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap shrink-0"
+                      >
+                        {content.hero.contactCta}
+                      </a>
+                    </div>
+                  </motion.div>
+
+                  {/* Right: Cosmic Halo Portrait */}
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.7, ease: REVEAL_EASE }}
+                    className="order-1 lg:order-2 lg:col-span-5 flex justify-center lg:justify-end"
+                  >
+                    <div className="relative w-60 h-60 sm:w-72 sm:h-72 lg:w-[320px] lg:h-[320px] flex items-center justify-center">
+                      {/* Decorative Orbit Rings */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full border border-[#8B5CF6]/35 animate-[spin_28s_linear_infinite]"
+                      >
+                        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-[#22D3EE] shadow-[0_0_14px_rgba(34,211,238,0.9)]" />
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-3.5 rounded-full border border-[#22D3EE]/25 border-dashed animate-[spin_36s_linear_infinite_reverse]"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.45),rgba(34,211,238,0.2)_55%,transparent_72%)] blur-2xl"
+                      />
+
+                      <div className="relative w-44 h-44 sm:w-52 sm:h-52 lg:w-60 lg:h-60 rounded-full p-[3px] bg-gradient-to-tr from-[#22D3EE] via-[#8B5CF6] to-[#C084FC] shadow-[0_0_55px_-10px_rgba(139,92,246,0.75)]">
+                        <div className="w-full h-full rounded-full overflow-hidden bg-[#03040A]">
+                          {heroPortraitFailed ? (
+                            <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#131D33] to-[#03040A]">
+                              <span className="font-display text-xl font-semibold text-[#22D3EE]">
+                                AN
+                              </span>
+                            </div>
+                          ) : (
+                            <img
+                              src="/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg"
+                              alt={content.about.photoAlt}
+                              referrerPolicy="no-referrer"
+                              onError={() => setHeroPortraitFailed(true)}
+                              className="w-full h-full object-cover object-[50%_14%]"
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+            </section>
+
+            {/* 2. PLANETS-WORKS: 4 ORBITING PLANETS (DESKTOP) + SWIPEABLE CARDS (MOBILE) */}
+            <PlanetWorksOrbit
+              title={content.portfolio.title}
+              subtitle={content.portfolio.subtitle}
+              projects={content.portfolio.projects}
+              language={language}
+              selectedPlanetId={selectedPlanetId}
+              onSelectPlanet={setSelectedPlanetId}
+              onOpenModal={openProjectWithGesture}
+              labels={{
+                taskLabel: content.portfolio.taskLabel,
+                toolLabel: content.portfolio.toolLabel,
+                resultLabel: content.portfolio.resultLabel,
+                openCaseLabel: content.portfolio.openCaseLabel,
+                playVideoLabel: content.portfolio.playVideoLabel,
+                closeVideoLabel: content.portfolio.closeVideoLabel,
+                closePlanetLabel: content.portfolio.closePlanetLabel,
+                orbitHintLabel: content.portfolio.orbitHintLabel,
+              }}
+            />
+
+            {/* 3. WHAT I LEARNED: 5 GLOWING NODES CONNECTED ON SCROLL */}
+            <LearningNodes
+              title={content.training.title}
+              subtitle={content.training.subtitle}
+              hint={content.training.outcomeHint}
+              topics={content.training.topics}
+              onOpenProject={handleOpenProjectById}
+            />
+
+            {/* 4. ABOUT ME: PHOTO + CONCISE STATEMENT */}
+            <section
+              id="about"
+              className="scroll-mt-20 py-20 sm:py-28 border-t border-white/10"
+            >
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.5, ease: REVEAL_EASE }}
+                  className="rounded-3xl border border-white/10 bg-[#0E1324]/55 backdrop-blur-xl p-6 sm:p-10 lg:p-12 grid grid-cols-1 md:grid-cols-12 items-center gap-8 lg:gap-12"
+                >
+                  <div className="md:col-span-4 flex justify-center md:justify-start">
+                    <div className="w-44 sm:w-52 md:w-full max-w-[230px] aspect-[3/4] rounded-2xl overflow-hidden border border-white/15 bg-[#03040A]">
+                      {aboutPortraitFailed ? (
+                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#131D33] to-[#03040A]">
+                          <span className="font-display text-lg font-semibold text-[#22D3EE]">
                             AN
-                          </span>
-                          <span className="mt-1 text-xs text-[#AAB5C8]">
-                            {content.hero.name}
                           </span>
                         </div>
                       ) : (
                         <img
                           src="/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg"
                           alt={content.about.photoAlt}
+                          loading="lazy"
                           referrerPolicy="no-referrer"
-                          onError={() => setPortraitFailed(true)}
-                          className="w-full h-full object-cover object-[50%_14%] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]"
+                          onError={() => setAboutPortraitFailed(true)}
+                          className="w-full h-full object-cover object-[50%_14%]"
                         />
                       )}
                     </div>
                   </div>
 
-                  {/* CENTER ON DESKTOP / 1ST ON MOBILE: Primary Identity, Positioning & Actions */}
-                  <div className="order-1 lg:order-2 lg:col-span-5 space-y-5 reveal-section">
-                    <div className="space-y-2">
-                      <h1 className="text-[clamp(1.65rem,3vw,2.35rem)] font-semibold leading-[1.16] tracking-tight text-[#F5F7FC]">
-                        {content.hero.name}
-                      </h1>
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base font-medium">
-                        <span className="text-[#54D6E8]">{content.hero.pillars[0]}</span>
-                        <span className="text-[#29344A]" aria-hidden="true">
-                          ·
-                        </span>
-                        <span className="text-[#B7A1FF]">{content.hero.pillars[1]}</span>
-                      </p>
-                    </div>
-
-                    <p className="text-sm sm:text-base leading-relaxed text-[#F5F7FC]/90">
-                      {content.hero.mission}
-                    </p>
-
-                    {/* Primary Actions */}
-                    <div className="pt-1 flex flex-wrap items-center gap-2.5">
-                      <a
-                        href="#projects"
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#8B5CF6] text-[#F5F7FC] text-sm font-semibold hover:bg-[#7C3AED] transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <span>{content.hero.primaryCta}</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </a>
-
-                      {language === 'ru' ? (
-                        <a
-                          href="/resume-ru.pdf"
-                          download="Aidana_Niyazalieva_Resume_RU.pdf"
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#29344A] bg-[#121A2B] text-[#F5F7FC] text-sm font-medium hover:border-[#54D6E8] hover:text-[#54D6E8] transition-colors whitespace-nowrap shrink-0"
-                        >
-                          <Download className="w-4 h-4" aria-hidden="true" />
-                          <span>{content.hero.resumeCta}</span>
-                        </a>
-                      ) : (
-                        <a
-                          href="/resume-ru.pdf"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#29344A] bg-[#121A2B] text-[#F5F7FC] text-sm font-medium hover:border-[#54D6E8] hover:text-[#54D6E8] transition-colors whitespace-nowrap shrink-0"
-                        >
-                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                          <span>{content.hero.resumeCta}</span>
-                        </a>
-                      )}
-
-                      <a
-                        href="#contacts"
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#29344A] bg-transparent text-[#AAB5C8] text-sm font-medium hover:border-[#B7A1FF] hover:text-[#F5F7FC] transition-colors whitespace-nowrap shrink-0"
-                      >
-                        <span>{content.hero.contactCta}</span>
-                      </a>
-                    </div>
-
-                    {/* PDF browser open + GitHub / LinkedIn */}
-                    <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#AAB5C8]">
-                      {language === 'ru' ? (
-                        <a
-                          href="/resume-ru.pdf"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[#54D6E8] hover:underline"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{content.hero.openResumeCta}</span>
-                        </a>
-                      ) : (
-                        <span className="text-[#AAB5C8]/85">
-                          {content.hero.resumeNote}
-                        </span>
-                      )}
-
-                      {githubChannel && (
-                        <a
-                          href={githubChannel.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={githubChannel.ariaLabel}
-                          className="inline-flex items-center gap-1.5 hover:text-[#54D6E8] transition-colors"
-                        >
-                          <Github className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>GitHub</span>
-                        </a>
-                      )}
-
-                      {linkedinChannel && (
-                        <a
-                          href={linkedinChannel.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={linkedinChannel.ariaLabel}
-                          className="inline-flex items-center gap-1.5 hover:text-[#54D6E8] transition-colors"
-                        >
-                          <Linkedin className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>LinkedIn</span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* RIGHT ON DESKTOP / 3RD ON MOBILE: Decorative Light Three.js Scene */}
-                  <div className="order-3 lg:order-3 lg:col-span-4 flex items-center justify-center pointer-events-none">
-                    {mount3D ? (
-                      <Suspense
-                        fallback={
-                          <HeroSceneFallback
-                            caption={content.hero.sceneFallbackCaption}
-                          />
-                        }
-                      >
-                        <ThreeHeroScene
-                          fallbackCaption={content.hero.sceneFallbackCaption}
-                        />
-                      </Suspense>
-                    ) : (
-                      <HeroSceneFallback
-                        caption={content.hero.sceneFallbackCaption}
-                      />
-                    )}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* 2. ABOUT ME */}
-            <section
-              id="about"
-              className="scroll-mt-20 py-14 sm:py-16 bg-[#121A2B]/65 border-y border-[#29344A]"
-            >
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-                  <div className="lg:col-span-7 space-y-4">
-                    <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
+                  <div className="md:col-span-8 space-y-5">
+                    <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F5F7FC]">
                       {content.about.title}
                     </h2>
-                    <div className="space-y-3.5 text-sm sm:text-base leading-[1.7] text-[#F5F7FC]/85 max-w-2xl">
-                      {content.about.paragraphs.map((paragraph, index) => (
-                        <p key={index}>{paragraph}</p>
-                      ))}
-                    </div>
+                    <p className="text-xl sm:text-2xl leading-relaxed text-[#F5F7FC]/92 max-w-2xl">
+                      {content.about.statement}
+                    </p>
                   </div>
-
-                  <div className="lg:col-span-5 rounded-2xl bg-[#182338] border border-[#29344A] p-5 sm:p-6">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#54D6E8]">
-                      {content.about.highlightsTitle}
-                    </h3>
-                    <dl className="mt-4 divide-y divide-[#29344A]">
-                      {content.about.highlights.map((row) => (
-                        <div key={row.label} className="py-3 first:pt-0 last:pb-0">
-                          <dt className="text-xs text-[#AAB5C8]">{row.label}</dt>
-                          <dd className="mt-0.5 text-sm font-medium text-[#F5F7FC]">
-                            {row.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                </div>
+                </motion.div>
               </div>
             </section>
 
-            {/* 3. PROFESSIONAL DIRECTIONS */}
-            <section id="directions" className="scroll-mt-20 py-14 sm:py-16">
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="max-w-2xl">
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                    {content.directions.title}
-                  </h2>
-                  <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
-                    {content.directions.subtitle}
-                  </p>
-                </div>
-
-                <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
-                  {content.directions.items.map((direction) => (
-                    <article
-                      key={direction.id}
-                      className="rounded-2xl bg-[#182338] border border-[#29344A] p-5 sm:p-6 flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-[#8B5CF6]/70"
-                    >
-                      <div className="w-10 h-10 rounded-xl bg-[#121A2B] border border-[#29344A] flex items-center justify-center">
-                        <DirectionIcon id={direction.id} />
-                      </div>
-                      <h3 className="mt-4 text-base sm:text-lg font-semibold text-[#F5F7FC]">
-                        {direction.title}
-                      </h3>
-                      <ul className="mt-3 space-y-2 text-sm text-[#AAB5C8] leading-relaxed">
-                        {direction.items.map((bullet) => (
-                          <li key={bullet} className="flex items-start gap-2">
-                            <span
-                              aria-hidden="true"
-                              className="font-mono text-xs text-[#54D6E8] shrink-0"
-                            >
-                              —
-                            </span>
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 4. PORTFOLIO (4 PROJECTS — UNIFIED CARD PATTERN OPENING MODAL) */}
+            {/* 5. SERVICES: 3 GLASS CARDS */}
             <section
-              id="projects"
-              className="scroll-mt-20 relative overflow-hidden py-14 sm:py-18 bg-[#121A2B]/65 border-y border-[#29344A]"
+              id="directions"
+              className="scroll-mt-20 py-20 sm:py-28 border-t border-white/10"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-28 -left-24 w-[460px] h-[460px] rounded-full bg-[radial-gradient(circle,rgba(84,214,232,0.12),rgba(139,92,246,0.06)_55%,transparent_75%)] blur-2xl z-0"
-              />
-              <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="max-w-2xl">
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                    {content.portfolio.title}
-                  </h2>
-                  <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
-                    {content.portfolio.subtitle}
-                  </p>
-                </div>
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+                <motion.h2
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.48, ease: REVEAL_EASE }}
+                  className="text-3xl sm:text-4xl lg:text-[2.6rem] font-semibold tracking-tight text-[#F5F7FC]"
+                >
+                  {content.directions.title}
+                </motion.h2>
 
-                <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {content.portfolio.projects.map((project) => (
-                    <article
-                      key={project.id}
-                      className="group rounded-2xl bg-[#182338] border border-[#29344A] hover:border-[#54D6E8] transition-all duration-200 hover:-translate-y-1 flex flex-col"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => openProjectWithGesture(project)}
-                        className="w-full h-full p-5 sm:p-6 flex flex-col justify-between text-left cursor-pointer rounded-2xl"
-                      >
-                        <div className="w-full">
-                          <ProjectVisual
-                            imageSrc={project.imageSrc}
-                            imageAlt={project.imageAlt}
-                            title={project.title}
-                            isVideo={Boolean(project.videoScenes?.length)}
-                            siteUrl={project.demoUrl}
-                          />
-
-                          <p className="mt-4 text-xs text-[#AAB5C8] flex flex-wrap items-center gap-x-2 gap-y-1">
-                            <span className="text-[#54D6E8] font-medium">
-                              {project.category}
-                            </span>
-                            <span className="text-[#29344A]" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className="text-[#B7A1FF]">{project.status}</span>
-                          </p>
-
-                          <h3 className="mt-2 text-lg sm:text-xl font-semibold text-[#F5F7FC] group-hover:text-[#54D6E8] transition-colors">
-                            {project.title}
-                          </h3>
-
-                          <p className="mt-2 text-sm leading-relaxed text-[#AAB5C8]">
-                            {project.shortDescription}
-                          </p>
-
-                          <p className="mt-2.5 text-xs text-[#F5F7FC]/75">
-                            <span className="text-[#AAB5C8]">
-                              {content.portfolio.roleLabel}:{' '}
-                            </span>
-                            <span>{project.role}</span>
-                          </p>
-                        </div>
-
-                        <div className="w-full mt-5 pt-4 border-t border-[#29344A] flex items-center justify-between gap-4">
-                          <span className="text-xs text-[#54D6E8] truncate">
-                            {project.tools.join(' · ')}
-                          </span>
-
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#121A2B] border border-[#29344A] text-xs font-semibold text-[#F5F7FC] group-hover:border-[#54D6E8] group-hover:text-[#54D6E8] transition-colors whitespace-nowrap shrink-0">
-                            <span>{content.portfolio.viewDetailsLabel}</span>
-                            <ArrowUpRight
-                              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                              aria-hidden="true"
-                            />
-                          </span>
-                        </div>
-                      </button>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 5. WORK PROCESS */}
-            <section id="process" className="scroll-mt-20 py-14 sm:py-16">
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="max-w-2xl">
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                    {content.process.title}
-                  </h2>
-                  <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
-                    {content.process.subtitle}
-                  </p>
-                </div>
-
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                  {content.process.steps.map((item) => (
-                    <article
-                      key={item.step}
-                      className="rounded-2xl bg-[#182338] border border-[#29344A] p-5 sm:p-6 flex flex-col gap-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#54D6E8]/70"
-                    >
-                      <span className="font-mono tabular-nums text-xs font-semibold text-[#54D6E8]">
-                        {item.step}
-                      </span>
-                      <h3 className="text-base sm:text-lg font-semibold text-[#F5F7FC]">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-[#AAB5C8] leading-relaxed">
-                        {item.description}
-                      </p>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 6. WHAT I LEARNED — CHEKSIZ AI 2026 */}
-            <section
-              id="training"
-              className="scroll-mt-20 py-14 sm:py-16 bg-[#121A2B]/65 border-y border-[#29344A]"
-            >
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="max-w-3xl">
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                    {content.training.title}
-                  </h2>
-                  <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
-                    {content.training.subtitle}
-                  </p>
-                </div>
-
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                  {content.training.topics.map((topic) =>
-                    topic.linkedProjectId ? (
-                      <button
-                        key={topic.index}
-                        type="button"
-                        onClick={() =>
-                          handleOpenProjectById(topic.linkedProjectId!)
-                        }
-                        className="group rounded-2xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 flex flex-col justify-between gap-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#54D6E8] cursor-pointer"
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums">
-                            <span className="font-medium text-[#54D6E8]">
-                              {topic.index}
-                            </span>
-                            {topic.detail && (
-                              <>
-                                <span className="text-[#29344A]" aria-hidden="true">
-                                  ·
-                                </span>
-                                <span className="font-sans text-[#AAB5C8]">
-                                  {topic.detail}
-                                </span>
-                              </>
-                            )}
-                          </div>
-                          <h3 className="mt-2 text-sm font-medium leading-snug text-[#F5F7FC] group-hover:text-[#54D6E8] transition-colors">
-                            {topic.title}
-                          </h3>
-                        </div>
-
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B7A1FF] group-hover:text-[#54D6E8] transition-colors">
-                          <span>{content.training.outcomeHint}</span>
-                          <ArrowRight
-                            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                            aria-hidden="true"
-                          />
-                        </span>
-                      </button>
-                    ) : (
-                      <div
-                        key={topic.index}
-                        className="rounded-2xl bg-[#0B1020]/70 border border-[#29344A] p-4 sm:p-5 flex flex-col justify-between gap-3"
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5 text-xs font-mono tabular-nums">
-                            <span className="font-medium text-[#54D6E8]/85">
-                              {topic.index}
-                            </span>
-                            {topic.detail && (
-                              <>
-                                <span className="text-[#29344A]" aria-hidden="true">
-                                  ·
-                                </span>
-                                <span className="font-sans text-[#AAB5C8]">
-                                  {topic.detail}
-                                </span>
-                              </>
-                            )}
-                          </div>
-                          <h3 className="mt-2 text-sm font-medium leading-snug text-[#F5F7FC]/90">
-                            {topic.title}
-                          </h3>
-                        </div>
-                      </div>
-                    ),
-                  )}
-                </div>
-              </div>
-            </section>
-
-            {/* 7. WORK EXPERIENCE */}
-            <section id="experience" className="scroll-mt-20 py-14 sm:py-16">
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="max-w-2xl">
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                    {content.experience.title}
-                  </h2>
-                  <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
-                    {content.experience.subtitle}
-                  </p>
-                </div>
-
-                <div className="mt-8 relative pl-6 sm:pl-8 border-l border-[#29344A] space-y-6">
-                  {content.experience.items.map((item) => (
-                    <article
-                      key={`${item.organization}-${item.period}`}
-                      className="relative rounded-2xl bg-[#182338] border border-[#29344A] p-5 sm:p-6 transition-colors hover:border-[#54D6E8]/60"
+                <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {content.directions.items.map((service, idx) => (
+                    <motion.article
+                      key={service.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{
+                        duration: 0.45,
+                        delay: idx * 0.08,
+                        ease: REVEAL_EASE,
+                      }}
+                      className="rounded-3xl border border-white/10 bg-[#0E1324]/60 backdrop-blur-xl p-7 sm:p-8 flex flex-col gap-4 hover:border-[#8B5CF6]/60 hover:shadow-[0_20px_50px_-24px_rgba(139,92,246,0.45)] transition-all duration-300"
                     >
                       <span
                         aria-hidden="true"
-                        className="absolute -left-[29px] sm:-left-[37px] top-6 w-2.5 h-2.5 rotate-45 border border-[#54D6E8] bg-[#0B1020]"
-                      />
-
-                      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5">
-                        <div>
-                          <h3 className="text-base sm:text-lg font-semibold text-[#F5F7FC]">
-                            {item.organization}
-                          </h3>
-                          <p className="text-sm font-medium text-[#B7A1FF]">
-                            {item.role}
-                          </p>
-                        </div>
-                        <span className="font-mono tabular-nums text-xs text-[#54D6E8] whitespace-nowrap shrink-0">
-                          {item.period}
-                        </span>
-                      </div>
-
-                      <ul className="mt-3.5 space-y-1.5 text-sm text-[#AAB5C8] leading-relaxed">
-                        {item.responsibilities.map((task) => (
-                          <li key={task} className="flex items-start gap-2">
-                            <span
-                              aria-hidden="true"
-                              className="font-mono text-xs text-[#8B5CF6] shrink-0"
-                            >
-                              —
-                            </span>
-                            <span>{task}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 6. SKILLS & TOOLS */}
-            <section
-              id="skills"
-              className="scroll-mt-20 py-14 sm:py-16 bg-[#121A2B]/65 border-y border-[#29344A]"
-            >
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="max-w-2xl">
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                    {content.skills.title}
-                  </h2>
-                  <p className="mt-2 text-sm sm:text-base text-[#AAB5C8]">
-                    {content.skills.subtitle}
-                  </p>
-                </div>
-
-                <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  {content.skills.groups.map((group) => (
-                    <div
-                      key={group.id}
-                      className="rounded-2xl bg-[#182338] border border-[#29344A] p-6 transition-colors hover:border-[#54D6E8]/60"
-                    >
-                      <h3 className="text-base sm:text-lg font-semibold text-[#54D6E8]">
-                        {group.title}
+                        className="font-mono tabular-nums text-xs font-semibold text-[#22D3EE]"
+                      >
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <h3 className="text-xl sm:text-2xl font-semibold text-[#F5F7FC]">
+                        {service.title}
                       </h3>
-                      <ul className="mt-4 divide-y divide-[#29344A]">
-                        {group.items.map((skill) => (
-                          <li
-                            key={skill}
-                            className="py-2 text-sm text-[#F5F7FC]/90 first:pt-0 last:pb-0 transition-transform duration-150 hover:translate-x-1"
-                          >
-                            {skill}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                      <p className="text-sm sm:text-base text-[#AAB5C8] leading-relaxed">
+                        {service.description}
+                      </p>
+                    </motion.article>
                   ))}
                 </div>
               </div>
             </section>
 
-            {/* 9. EDUCATION */}
-            <section id="education" className="scroll-mt-20 py-14 sm:py-16">
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="flex items-center gap-2.5">
-                  <GraduationCap
-                    className="w-5 h-5 text-[#54D6E8]"
+            {/* 6. WORK PROCESS: ROCKET FLYING ACROSS 4 STEPS ON SCROLL */}
+            <WorkProcessRocket
+              title={content.process.title}
+              steps={content.process.steps}
+            />
+
+            {/* 7. COLLAPSIBLE: EXPERIENCE & EDUCATION */}
+            <section
+              id="more-about"
+              className="scroll-mt-20 py-14 sm:py-20 border-t border-white/10"
+            >
+              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen((prev) => !prev)}
+                  aria-expanded={moreOpen}
+                  aria-controls="experience-education-panel"
+                  className="w-full py-5 px-6 rounded-2xl border border-white/10 bg-[#0E1324]/65 backdrop-blur-xl hover:border-[#22D3EE]/50 flex items-center justify-between gap-4 text-left transition-colors cursor-pointer"
+                >
+                  <span className="font-display text-base sm:text-lg font-semibold text-[#F5F7FC]">
+                    {moreOpen
+                      ? content.moreAbout.collapseLabel
+                      : content.moreAbout.toggleLabel}
+                  </span>
+                  <ChevronDown
+                    className={`w-5 h-5 text-[#22D3EE] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      moreOpen ? 'rotate-180' : ''
+                    }`}
                     aria-hidden="true"
                   />
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                    {content.background.educationTitle}
-                  </h2>
-                </div>
+                </button>
 
-                <div className="mt-6 rounded-2xl bg-[#182338] border border-[#29344A] divide-y divide-[#29344A]">
-                  {content.background.education.map((edu) => (
-                    <div
-                      key={`${edu.institution}-${edu.period}`}
-                      className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                <AnimatePresence initial={false}>
+                  {moreOpen && (
+                    <motion.div
+                      id="experience-education-panel"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.32, ease: REVEAL_EASE }}
+                      className="overflow-hidden"
                     >
-                      <div>
-                        <h3 className="text-sm sm:text-base font-semibold text-[#F5F7FC]">
-                          {edu.institution}
-                        </h3>
-                        <p className="mt-0.5 text-sm text-[#AAB5C8]">{edu.program}</p>
+                      <div className="pt-10 pb-2 px-1 space-y-14">
+                        {/* Experience */}
+                        <div>
+                          <h3 className="text-xl sm:text-2xl font-semibold text-[#F5F7FC]">
+                            {content.experience.title}
+                          </h3>
+                          <div className="mt-6 divide-y divide-white/10 border-y border-white/10">
+                            {content.experience.items.map((item) => (
+                              <div
+                                key={`${item.organization}-${item.period}`}
+                                className="py-6 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6"
+                              >
+                                <div className="md:col-span-4 space-y-1">
+                                  <p className="font-mono tabular-nums text-xs text-[#22D3EE]">
+                                    {item.period}
+                                  </p>
+                                  <h4 className="text-base font-semibold text-[#F5F7FC]">
+                                    {item.organization}
+                                  </h4>
+                                  <p className="text-sm text-[#C084FC]">
+                                    {item.role}
+                                  </p>
+                                </div>
+                                <ul className="md:col-span-8 space-y-1.5 text-sm text-[#AAB5C8] leading-relaxed">
+                                  {item.responsibilities.map((task) => (
+                                    <li key={task} className="flex items-start gap-2.5">
+                                      <span
+                                        aria-hidden="true"
+                                        className="font-mono text-xs text-[#8B5CF6] shrink-0 mt-0.5"
+                                      >
+                                        —
+                                      </span>
+                                      <span>{task}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Education & Achievements */}
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                          <div>
+                            <h3 className="text-xl sm:text-2xl font-semibold text-[#F5F7FC]">
+                              {content.background.educationTitle}
+                            </h3>
+                            <div className="mt-6 divide-y divide-white/10 border-y border-white/10">
+                              {content.background.education.map((edu) => (
+                                <div
+                                  key={`${edu.institution}-${edu.period}`}
+                                  className="py-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1.5"
+                                >
+                                  <div className="min-w-0">
+                                    <h4 className="text-sm sm:text-base font-semibold text-[#F5F7FC]">
+                                      {edu.institution}
+                                    </h4>
+                                    <p className="text-sm text-[#AAB5C8]">
+                                      {edu.program}
+                                    </p>
+                                  </div>
+                                  <span className="font-mono tabular-nums text-xs text-[#22D3EE] whitespace-nowrap shrink-0">
+                                    {edu.period}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <h3 className="text-xl sm:text-2xl font-semibold text-[#F5F7FC]">
+                              {content.background.achievementsTitle}
+                            </h3>
+                            <div className="mt-6 divide-y divide-white/10 border-y border-white/10">
+                              {content.background.achievements.map((ach) => (
+                                <div
+                                  key={`${ach.date}-${ach.title}`}
+                                  className="py-4 space-y-1"
+                                >
+                                  <span className="font-mono tabular-nums text-xs text-[#22D3EE]">
+                                    {ach.date}
+                                  </span>
+                                  <h4 className="text-sm sm:text-base font-semibold text-[#F5F7FC]">
+                                    {ach.title}
+                                  </h4>
+                                  <p className="text-sm text-[#AAB5C8]">
+                                    {ach.detail}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Skills */}
+                        <div>
+                          <h3 className="text-xl sm:text-2xl font-semibold text-[#F5F7FC]">
+                            {content.skills.title}
+                          </h3>
+                          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+                            {content.skills.groups.map((group) => (
+                              <div key={group.id} className="space-y-3">
+                                <h4 className="text-sm font-semibold text-[#22D3EE]">
+                                  {group.title}
+                                </h4>
+                                <ul className="space-y-2 text-sm text-[#F5F7FC]/85 leading-relaxed">
+                                  {group.items.map((skill) => (
+                                    <li key={skill}>{skill}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Preserved PDF Resume Links */}
+                        <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                          <div className="space-y-0.5">
+                            <p className="text-sm font-semibold text-[#F5F7FC]">
+                              {content.moreAbout.resumeTitle}
+                            </p>
+                            {content.moreAbout.resumeNote && (
+                              <p className="text-xs text-[#AAB5C8]">
+                                {content.moreAbout.resumeNote}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <a
+                              href="/resume-ru.pdf"
+                              download="Aidana_Niyazalieva_Resume_RU.pdf"
+                              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E1324] border border-white/15 text-sm font-medium text-[#F5F7FC] hover:border-[#22D3EE] hover:text-[#22D3EE] transition-colors whitespace-nowrap"
+                            >
+                              <Download className="w-4 h-4" aria-hidden="true" />
+                              <span>{content.moreAbout.resumeDownloadLabel}</span>
+                            </a>
+                            <a
+                              href="/resume-ru.pdf"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/15 text-sm font-medium text-[#AAB5C8] hover:border-[#C084FC] hover:text-[#F5F7FC] transition-colors whitespace-nowrap"
+                            >
+                              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                              <span>{content.moreAbout.resumeOpenLabel}</span>
+                            </a>
+                          </div>
+                        </div>
                       </div>
-                      <span className="font-mono tabular-nums text-xs text-[#54D6E8] whitespace-nowrap shrink-0">
-                        {edu.period}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </section>
 
-            {/* 8. ACHIEVEMENTS */}
+            {/* 8. FINALE & CONTACTS: STAR WORD + LAUNCH IDEA + TELEGRAM CTA */}
             <section
-              id="achievements"
-              className="scroll-mt-20 py-14 sm:py-16 bg-[#121A2B]/65 border-y border-[#29344A]"
+              id="contacts"
+              className="scroll-mt-20 relative overflow-hidden py-24 sm:py-32 border-t border-white/10"
             >
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="flex items-center gap-2.5">
-                  <Award className="w-5 h-5 text-[#B7A1FF]" aria-hidden="true" />
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
-                    {content.background.achievementsTitle}
-                  </h2>
-                </div>
+              <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+                <StarWordFinale word={content.contacts.finaleWord} />
 
-                <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-5">
-                  {content.background.achievements.map((ach) => (
-                    <article
-                      key={`${ach.date}-${ach.title}`}
-                      className="rounded-2xl bg-[#182338] border border-[#29344A] p-5 sm:p-6 flex flex-col justify-between gap-3"
-                    >
-                      <div>
-                        <span className="font-mono tabular-nums text-xs text-[#54D6E8]">
-                          {ach.date}
-                        </span>
-                        <h3 className="mt-2 text-sm sm:text-base font-semibold text-[#F5F7FC] leading-snug">
-                          {ach.title}
-                        </h3>
-                      </div>
-                      <p className="text-sm text-[#AAB5C8] leading-relaxed">
-                        {ach.detail}
-                      </p>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-
-            {/* 9. CONTACTS */}
-            <section id="contacts" className="scroll-mt-20 py-14 sm:py-20">
-              <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 reveal-section">
-                <div className="max-w-2xl">
-                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F5F7FC]">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.5, ease: REVEAL_EASE }}
+                  className="mt-4 text-center max-w-3xl mx-auto space-y-6"
+                >
+                  <h2 className="text-[clamp(1.85rem,4.6vw,3.4rem)] font-semibold leading-[1.12] tracking-tight text-[#F5F7FC]">
                     {content.contacts.title}
                   </h2>
-                  <p className="mt-2.5 text-sm sm:text-base text-[#AAB5C8] leading-relaxed">
+
+                  <div className="pt-2 flex justify-center">
+                    <a
+                      href={telegramHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-[#8B5CF6] text-[#F5F7FC] text-sm sm:text-base font-semibold shadow-[0_0_40px_-6px_rgba(139,92,246,0.85)] hover:bg-[#9D4EDD] hover:-translate-y-0.5 transition-all duration-200 whitespace-nowrap"
+                    >
+                      <Send className="w-4 h-4" aria-hidden="true" />
+                      <span>{content.contacts.telegramCta}</span>
+                    </a>
+                  </div>
+
+                  <p className="text-sm text-[#AAB5C8]">
                     {content.contacts.description}
                   </p>
-                </div>
+                </motion.div>
 
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {content.contacts.channels.map((channel) => (
-                    <a
+                <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {content.contacts.channels.map((channel, idx) => (
+                    <motion.a
                       key={channel.id}
                       href={channel.href}
                       target={channel.external ? '_blank' : undefined}
                       rel={channel.external ? 'noopener noreferrer' : undefined}
                       aria-label={channel.ariaLabel}
-                      className="group rounded-2xl bg-[#182338] border border-[#29344A] p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-[#54D6E8] hover:-translate-y-0.5 transition-all duration-200"
+                      initial={{ opacity: 0, y: 14 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{
+                        duration: 0.4,
+                        delay: (idx % 3) * 0.05,
+                        ease: REVEAL_EASE,
+                      }}
+                      className="group rounded-2xl border border-white/10 bg-[#0E1324]/60 backdrop-blur-xl p-4 sm:p-5 flex items-center justify-between gap-4 hover:border-[#22D3EE]/55 hover:-translate-y-0.5 transition-all duration-200 min-w-0"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-[#121A2B] border border-[#29344A] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-[#05060D] border border-white/10 flex items-center justify-center shrink-0">
                           <ChannelIcon id={channel.id} />
                         </div>
                         <div className="min-w-0">
                           <div className="text-xs text-[#AAB5C8]">
                             {channel.label}
                           </div>
-                          <div className="mt-0.5 text-sm font-medium text-[#F5F7FC] truncate group-hover:text-[#54D6E8] transition-colors">
+                          <div className="mt-0.5 text-sm font-medium text-[#F5F7FC] truncate group-hover:text-[#22D3EE] transition-colors">
                             {channel.value}
                           </div>
                         </div>
                       </div>
                       <ArrowUpRight
-                        className="w-4 h-4 text-[#AAB5C8] group-hover:text-[#54D6E8] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        className="w-4 h-4 text-[#AAB5C8] group-hover:text-[#22D3EE] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                         aria-hidden="true"
                       />
-                    </a>
+                    </motion.a>
                   ))}
                 </div>
               </div>
@@ -1003,60 +825,41 @@ export default function App() {
           </main>
         )}
 
-        {/* 10. FOOTER */}
-        <footer className="border-t border-[#29344A] bg-[#0B1020] py-10">
-          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <div>
-                <p className="font-display text-sm font-semibold text-[#F5F7FC]">
-                  {content.footer.name}
-                </p>
-                <p className="mt-1 text-xs text-[#AAB5C8]">{content.footer.role}</p>
-              </div>
+        {/* FOOTER */}
+        <footer className="border-t border-white/10 bg-[#03040A]/80 backdrop-blur-md py-10">
+          <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-[#AAB5C8]">
+            <div>
+              <span className="font-display text-sm font-semibold text-[#F5F7FC]">
+                {content.footer.name}
+              </span>
+              <span className="mx-2 text-white/20" aria-hidden="true">
+                ·
+              </span>
+              <span>{content.footer.role}</span>
+            </div>
 
-              <nav
-                aria-label="Footer navigation"
-                className="flex flex-wrap gap-x-5 gap-y-2"
-              >
-                {content.header.nav.map((item) => (
-                  <a
-                    key={item.id}
-                    href={`/${language}#${item.id}`}
-                    onClick={(e) => {
-                      if (isNotFound) {
-                        e.preventDefault();
-                        window.history.pushState(
-                          null,
-                          '',
-                          `/${language}#${item.id}`,
-                        );
-                        setIsNotFound(false);
-                      }
-                    }}
-                    className="text-xs font-medium text-[#AAB5C8] hover:text-[#F5F7FC] transition-colors whitespace-nowrap"
-                  >
-                    {item.label}
-                  </a>
-                ))}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {content.header.nav.map((item) => (
                 <a
-                  href={`/${language}#contacts`}
+                  key={item.id}
+                  href={`/${language}#${item.id}`}
                   onClick={(e) => {
                     if (isNotFound) {
                       e.preventDefault();
-                      window.history.pushState(null, '', `/${language}#contacts`);
+                      window.history.pushState(
+                        null,
+                        '',
+                        `/${language}#${item.id}`,
+                      );
                       setIsNotFound(false);
                     }
                   }}
-                  className="text-xs font-medium text-[#AAB5C8] hover:text-[#F5F7FC] transition-colors whitespace-nowrap"
+                  className="hover:text-[#F5F7FC] transition-colors whitespace-nowrap"
                 >
-                  {content.header.contactCta}
+                  {item.label}
                 </a>
-              </nav>
-            </div>
-
-            <div className="pt-6 border-t border-[#29344A] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-[#AAB5C8]">
+              ))}
               <span>{content.footer.copyright}</span>
-              <span>{content.footer.tagline}</span>
             </div>
           </div>
         </footer>
@@ -1066,7 +869,7 @@ export default function App() {
             type="button"
             onClick={handleScrollTop}
             aria-label={content.header.backToTopLabel}
-            className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-xl bg-[#182338]/95 border border-[#29344A] text-[#F5F7FC] hover:border-[#54D6E8] hover:text-[#54D6E8] shadow-lg flex items-center justify-center transition-colors cursor-pointer"
+            className="fixed bottom-5 right-5 z-30 w-11 h-11 rounded-xl bg-[#0E1324]/90 backdrop-blur-xl border border-white/15 text-[#F5F7FC] hover:border-[#22D3EE] hover:text-[#22D3EE] shadow-lg flex items-center justify-center transition-colors cursor-pointer"
           >
             <ArrowUp className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -1093,6 +896,7 @@ export default function App() {
             />
           </Suspense>
         )}
+        </div>
       </div>
     </MotionConfig>
   );

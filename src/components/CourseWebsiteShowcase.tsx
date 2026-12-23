@@ -853,7 +853,7 @@ export function CourseWebsiteShowcase({ language }: CourseWebsiteShowcaseProps) 
                 <div className="space-y-3">
                   <div className="aspect-[16/9] rounded-xl overflow-hidden border border-[#29344A] bg-white">
                     <CourseCoverImage
-                      src="/assets/aistudio/image_a96f9b7d.png"
+                      src="/src/assets/images/cheksiz_website_preview_1798020847371.jpg"
                       alt={t.courses[1].imageAlt}
                       title={t.courses[1].title}
                       fit="contain"

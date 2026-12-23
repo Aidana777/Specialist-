@@ -48,7 +48,7 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#29344A] bg-[#0B1020]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#03040A]/80 backdrop-blur-xl">
       <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
         {/* Zone 1: Single-line brand wordmark */}
         <a
@@ -61,7 +61,7 @@ export function Header({
         {/* Zone 2: Single-line section links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-5 lg:gap-7"
+          className="hidden md:flex items-center gap-4 lg:gap-7"
         >
           {nav.map((item) => {
             const isActive = activeSection === item.id;
@@ -69,7 +69,7 @@ export function Header({
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className={`relative py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`relative py-1.5 text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                   isActive
                     ? 'text-[#F5F7FC]'
                     : 'text-[#AAB5C8] hover:text-[#F5F7FC]'
@@ -145,7 +145,7 @@ export function Header({
       <motion.div
         aria-hidden="true"
         style={{ scaleX }}
-        className="h-[2px] w-full origin-left bg-gradient-to-r from-[#54D6E8] to-[#8B5CF6]"
+        className="h-[2px] w-full origin-left bg-gradient-to-r from-[#22D3EE] via-[#8B5CF6] to-[#22D3EE]"
       />
 
       {/* Mobile Navigation Drawer */}
@@ -156,7 +156,7 @@ export function Header({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden border-t border-[#29344A] bg-[#0B1020] px-4 py-5 space-y-4"
+            className="md:hidden border-t border-white/10 bg-[#03040A]/95 backdrop-blur-xl px-4 py-5 space-y-4"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
               {nav.map((item) => (
