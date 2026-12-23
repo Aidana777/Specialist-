@@ -424,6 +424,10 @@ export function PlanetWorksOrbit({
                       </div>
                     </div>
                   </div>
+
+                  <p className="mt-4 pt-3.5 border-t border-white/10 text-xs sm:text-[13px] leading-relaxed text-[#AAB5C8]">
+                    {selectedProject.processNote}
+                  </p>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -451,6 +455,39 @@ export function PlanetWorksOrbit({
                     {String(idx + 1).padStart(2, '0')}
                   </span>
                   {PLANET_STYLES[project.id].shortName[language]}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Directly visible concise descriptions for every work (tools, challenge, solution) */}
+          <div className="mt-10 grid grid-cols-2 lg:grid-cols-3 gap-4">
+            {projects.map((project, idx) => {
+              const active = selectedPlanetId === project.id;
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => onSelectPlanet(project.id)}
+                  className={`group rounded-2xl border p-5 text-left transition-all cursor-pointer backdrop-blur-xl flex flex-col gap-2 ${
+                    idx === projects.length - 1 ? 'col-span-2 lg:col-span-2' : ''
+                  } ${
+                    active
+                      ? 'border-[#22D3EE]/70 bg-[#0E162B]/85 shadow-[0_0_28px_-10px_rgba(34,211,238,0.45)]'
+                      : 'border-white/10 bg-[#0E1324]/55 hover:border-[#8B5CF6]/55 hover:bg-[#0E1324]/80'
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[#F5F7FC] group-hover:text-[#22D3EE] transition-colors">
+                      {project.title}
+                    </h3>
+                    <span className="font-mono tabular-nums text-[11px] text-[#22D3EE] shrink-0">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-[#AAB5C8]">
+                    {project.processNote}
+                  </p>
                 </button>
               );
             })}
@@ -548,6 +585,9 @@ export function PlanetWorksOrbit({
                         </span>
                       </p>
                     </div>
+                    <p className="pt-2.5 border-t border-white/10 text-xs leading-relaxed text-[#AAB5C8]">
+                      {project.processNote}
+                    </p>
                   </div>
 
                   <button

@@ -169,6 +169,7 @@ test('Bilingual SEO metadata, sitemap.xml, and 404 content comply with TZ 5.1', 
       assert.ok(p.brief.task.length > 0);
       assert.ok(p.brief.tool.length > 0);
       assert.ok(p.brief.result.length > 0);
+      assert.ok(p.processNote.trim().length > 0);
     }
 
     const serialized = JSON.stringify(locale);

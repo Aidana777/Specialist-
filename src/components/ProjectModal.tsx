@@ -196,6 +196,10 @@ export function ProjectModal({
           {project.fullDescription}
         </p>
 
+        <div className="mt-4 rounded-xl bg-[#0B1020] border border-[#29344A] px-4 py-3.5 text-xs sm:text-sm leading-relaxed text-[#AAB5C8]">
+          {project.processNote}
+        </div>
+
         {/* Full Scope of Work Completed */}
         {project.workBreakdown && project.workBreakdown.length > 0 && (
           <div className="mt-6 pt-6 border-t border-[#29344A] space-y-4">

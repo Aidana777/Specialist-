@@ -60,6 +60,7 @@ export interface PortfolioProject {
   status: string;
   brief: ProjectBrief;
   shortDescription: string;
+  processNote: string;
   fullDescription: string;
   problem: string;
   architecture: string;
@@ -296,6 +297,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           },
           shortDescription:
             'Двуязычный магазин украшений с каталогом и фильтрами. Подготовила ТЗ и живую демо-витрину.',
+          processNote:
+            'Использовала UI/UX-проектирование и ТЗ под Angular, TypeScript и SCSS. Сложность была в том, чтобы уместить фильтры и сохранить корзину при смене языка на маленьком экране. Решила её единой логикой RU/EN, продуманной структурой каталога и адаптивной сеткой от 375px до 1920px.',
           fullDescription:
             'Концепция двуязычного интернет-магазина украшений в стиле Light Premium Minimalism: каталог, фильтры, карточка товара, корзина и избранное.',
           problem:
@@ -357,6 +360,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           },
           shortDescription:
             'Ассистент для точных ответов по регламенту. Настроила роль и правила в Claude и ChatGPT.',
+          processNote:
+            'Использовала Claude и ChatGPT с шаблонами SKILL.MD. Сложность заключалась в том, что на типовых запросах ИИ отвечал в разном формате и додумывал лишнее. Решила её жёсткой ролью, правилами проверки по входным данным и фиксированным пошаговым выводом.',
           fullDescription:
             'Набор системных инструкций для предсказуемой работы с ИИ: заданная роль, строгие ограничения и фиксированный формат ответа.',
           problem:
@@ -423,24 +428,26 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           status: '22 сек · RU / EN',
           brief: {
             task: 'Видеовизитка на 22 секунды.',
-            tool: 'Google Flow и озвучка RU/EN.',
+            tool: 'Google Flow, Instagram Edits и озвучка RU/EN.',
             result: 'Ролик запускается прямо в карточке.',
           },
           shortDescription:
-            'Видеовизитка на 22 секунды. Сцены создала в Google Flow, добавила озвучку.',
+            'Видеовизитка на 22 секунды. Сцены создала в Google Flow, склеила в Instagram Edits и добавила озвучку.',
+          processNote:
+            'Использовала Google Flow, ElevenLabs, CapCut и Instagram Edits для склейки сцен. Сложность была в том, чтобы плавно соединить 12 сцен, субтитры и двуязычную озвучку на телефоне и компьютере. Решила это монтажом в Instagram Edits и разбивкой ролика на 6 глав с привязкой к готовой WAV-дорожке RU/EN.',
           fullDescription:
-            'Короткая видеовизитка из 12 сцен: идея, сценарий, генерация кадров в Google Flow и синхронизированная озвучка на русском и английском.',
+            'Короткая видеовизитка из 12 сцен: идея, сценарий, генерация кадров в Google Flow, склейка видео в Instagram Edits и синхронизированная озвучка на русском и английском.',
           problem:
             'Показать свой профиль в динамичном ролике со стабильным звуком на телефоне, планшете и ПК.',
           architecture:
             'Плеер на 12 сцен (6 глав) с синхронизированной WAV-озвучкой RU/EN и субтитрами.',
           contribution:
-            'Идея, двуязычный сценарий, подбор 12 сцен и сборка интерактивного ролика.',
+            'Идея, двуязычный сценарий, подбор 12 сцен, склейка в Instagram Edits и сборка интерактивного ролика.',
           constraints:
             'Воспроизводится готовая статическая озвучка; перегенерация глав требует серверного ключа.',
           verifiableOutcome:
             'Рабочий плеер прямо в карточке и в этом окне с субтитрами и звуком RU/EN.',
-          tools: ['Google Flow', 'ElevenLabs', 'CapCut'],
+          tools: ['Google Flow', 'Instagram Edits', 'ElevenLabs', 'CapCut'],
           imageSrc: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
           imageAlt: 'Айдана Ниязалиева — обложка AI-ролика',
           videoScenes: [
@@ -472,6 +479,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           },
           shortDescription:
             'Учебный сайт с каталогом курсов. Собрала с помощью вайбкодинга и React.',
+          processNote:
+            'Использовала вайбкодинг, React, TypeScript и Tailwind CSS. Сложность была в удобном подборе курса и ровной сетке от телефона до широкого монитора. Решила её фильтрами по темам, трекером модулей и проверкой макетов на экранах 375px, 768px и 1280px.',
           fullDescription:
             'Образовательная веб-платформа курсов по программированию, аналитике и AI. Доступен живой сайт и интерактивный просмотр Desktop / Tablet / Mobile.',
           problem:
@@ -548,6 +557,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           },
           shortDescription:
             'Атмосферная иллюстрация со сферой и горным озером. Сценарий и визуал собрала с помощью ИИ.',
+          processNote:
+            'Использовала Claude / ChatGPT для проработки задачи и генеративный ИИ для создания кадра. Сложность была в том, чтобы получить чистую картинку 4:3 в космической палитре без рамок, водяных знаков и случайного текста. Решила её точными ограничениями по свету и композиции, сравнением вариантов и отбором финального изображения.',
           fullDescription:
             'Демонстрационная AI-иллюстрация в космической эстетике сайта: прозрачная сфера с горным озером Кыргызстана и северным сиянием над тёмной водой. Отработаны композиция, свет, цветовая палитра и чистота деталей без лишнего текста.',
           problem:
@@ -675,7 +686,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             'Kling AI',
             'Nano Banana',
             'ElevenLabs',
-            'CapCut · Edits',
+            'CapCut · Instagram Edits',
             'Runway · Pika · DALL·E · Stable Diffusion · Fusion Brain · Rytr',
           ],
         },
@@ -918,6 +929,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           },
           shortDescription:
             'Bilingual jewelry store with catalog and filters. Created the spec and live demo.',
+          processNote:
+            'Used UI/UX design and a technical spec targeting Angular, TypeScript, and SCSS. The challenge was fitting multiple filters while keeping the cart intact when switching languages on small screens. Solved it with unified RU/EN logic, clear catalog structure, and a responsive 375px–1920px grid.',
           fullDescription:
             'Concept for a bilingual fine jewelry store in a Light Premium Minimalism style: catalog, filters, product card, cart, and wishlist.',
           problem:
@@ -979,6 +992,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           },
           shortDescription:
             'Assistant for accurate answers based on team rules. Built in Claude and ChatGPT.',
+          processNote:
+            'Used Claude and ChatGPT with SKILL.MD instruction templates. The challenge was inconsistent answer formats and guesswork on routine team requests. Solved it with a strict role definition, input-grounded rules, and a fixed step-by-step output format.',
           fullDescription:
             'System instruction templates for predictable AI work: clear role, strict rules, and structured output format.',
           problem:
@@ -1045,24 +1060,26 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           status: '22s · RU / EN',
           brief: {
             task: '22-second video intro.',
-            tool: 'Google Flow and RU/EN voiceover.',
+            tool: 'Google Flow, Instagram Edits, and RU/EN voiceover.',
             result: 'Plays directly inside this card.',
           },
           shortDescription:
-            '22-second video intro. Built scenes in Google Flow and added voiceover.',
+            '22-second video intro. Built scenes in Google Flow, stitched in Instagram Edits, and added voiceover.',
+          processNote:
+            'Used Google Flow, ElevenLabs, CapCut, and Instagram Edits to stitch the scenes together. The challenge was smoothly joining 12 scenes, captions, and bilingual voiceover across phones and desktops. Solved it by editing in Instagram Edits and organizing the reel into 6 chapters tied directly to pre-generated RU/EN WAV audio.',
           fullDescription:
-            'Short 12-scene video intro: concept, script, scenes generated in Google Flow, and synced RU/EN voiceover.',
+            'Short 12-scene video intro: concept, script, scenes generated in Google Flow, video stitching in Instagram Edits, and synced RU/EN voiceover.',
           problem:
             'Present my profile in a short video with reliable audio on mobile, tablet, and desktop.',
           architecture:
             '12-scene player (6 chapters) synced to pre-generated RU/EN WAV voiceover and captions.',
           contribution:
-            'Concept, bilingual script, 12-scene direction, and interactive assembly.',
+            'Concept, bilingual script, 12-scene direction, stitching in Instagram Edits, and interactive assembly.',
           constraints:
             'Plays static pre-generated voiceover; live regeneration requires a server API key.',
           verifiableOutcome:
             'Interactive player inside this card and modal with captions and RU/EN audio.',
-          tools: ['Google Flow', 'ElevenLabs', 'CapCut'],
+          tools: ['Google Flow', 'Instagram Edits', 'ElevenLabs', 'CapCut'],
           imageSrc: '/assets/aistudio/WhatsApp_Image_2025-05-23_at_21.15.05_a42cc7e5.jpeg',
           imageAlt: 'Aidana Niyazalieva — AI video cover',
           videoScenes: [
@@ -1094,6 +1111,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           },
           shortDescription:
             'Learning site with course catalog. Built with vibe coding and React.',
+          processNote:
+            'Used vibe coding, React, TypeScript, and Tailwind CSS. The challenge was making course discovery intuitive while keeping the layout clean from mobile to desktop. Solved it with topic filters, a module tracker, and responsive checks at 375px, 768px, and 1280px.',
           fullDescription:
             'Educational course platform for coding, analytics, and AI. Includes a live site and Desktop / Tablet / Mobile preview.',
           problem:
@@ -1170,6 +1189,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           },
           shortDescription:
             'Atmospheric artwork with a crystal sphere and mountain lake. Concept and visual crafted with AI.',
+          processNote:
+            'Used Claude / ChatGPT to refine the brief and generative AI to produce the frame. The challenge was achieving a clean 4:3 artwork in a cosmic palette with no frames, watermarks, or stray text. Solved it through tight lighting and composition constraints, comparing variations, and selecting the final image.',
           fullDescription:
             'Showcase AI illustration matching the cosmic portfolio aesthetic: a translucent sphere holding a glowing mountain lake of Kyrgyzstan and northern lights over dark water. Focused on composition, lighting, palette, and clean edges.',
           problem:
@@ -1298,7 +1319,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             'Kling AI',
             'Nano Banana',
             'ElevenLabs',
-            'CapCut · Edits',
+            'CapCut · Instagram Edits',
             'Runway · Pika · DALL·E · Stable Diffusion · Fusion Brain · Rytr',
           ],
         },
