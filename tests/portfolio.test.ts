@@ -21,8 +21,8 @@ test('RU and EN portfolio locales share identical project IDs and valid live lin
   const ruProjects = PORTFOLIO_CONTENT.ru.portfolio.projects;
   const enProjects = PORTFOLIO_CONTENT.en.portfolio.projects;
 
-  assert.equal(ruProjects.length, 4);
-  assert.equal(enProjects.length, 4);
+  assert.equal(ruProjects.length, 5);
+  assert.equal(enProjects.length, 5);
 
   assert.deepEqual(
     ruProjects.map((p) => p.id),
@@ -158,7 +158,7 @@ test('Bilingual SEO metadata, sitemap.xml, and 404 content comply with TZ 5.1', 
     assert.ok(locale.about.statement.trim().length > 0);
     assert.ok(locale.portfolio.closePlanetLabel.length > 0);
     assert.ok(locale.portfolio.orbitHintLabel.length > 0);
-    assert.equal(locale.directions.items.length, 3);
+    assert.equal(locale.directions.items.length, 4);
     assert.equal(locale.process.steps.length, 4);
     assert.ok(locale.training.subtitle.includes('Cheksiz AI 2026'));
     assert.equal(locale.training.topics.length, 5);

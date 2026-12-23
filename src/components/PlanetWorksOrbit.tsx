@@ -40,7 +40,7 @@ const PLANET_STYLES: Record<ProjectId, PlanetStyle> = {
   'cheksiz-jewelry': {
     orbitPct: 68,
     speedDeg: 8.5,
-    startAngleDeg: 320,
+    startAngleDeg: 318,
     gradient: 'radial-gradient(circle at 30% 30%, #FDE68A, #C084FC 55%, #3B0764 100%)',
     glow: '0 0 36px rgba(192, 132, 252, 0.55)',
     ring: 'rgba(192, 132, 252, 0.45)',
@@ -49,7 +49,7 @@ const PLANET_STYLES: Record<ProjectId, PlanetStyle> = {
   'custom-ai-skill': {
     orbitPct: 82,
     speedDeg: -6.2,
-    startAngleDeg: 42,
+    startAngleDeg: 32,
     gradient: 'radial-gradient(circle at 30% 30%, #67E8F9, #0891B2 55%, #082F49 100%)',
     glow: '0 0 36px rgba(34, 211, 238, 0.55)',
     ring: 'rgba(34, 211, 238, 0.4)',
@@ -58,20 +58,29 @@ const PLANET_STYLES: Record<ProjectId, PlanetStyle> = {
   'custom-ai-video': {
     orbitPct: 74,
     speedDeg: 7.1,
-    startAngleDeg: 145,
+    startAngleDeg: 112,
     gradient: 'radial-gradient(circle at 32% 28%, #E9D5FF, #8B5CF6 52%, #1E1B4B 100%)',
     glow: '0 0 38px rgba(139, 92, 246, 0.65)',
     ring: 'rgba(139, 92, 246, 0.45)',
     shortName: { ru: 'AI-ролик', en: 'AI Video' },
   },
   'custom-website': {
-    orbitPct: 88,
+    orbitPct: 86,
     speedDeg: -5.4,
-    startAngleDeg: 222,
+    startAngleDeg: 184,
     gradient: 'radial-gradient(circle at 30% 30%, #A7F3D0, #22D3EE 45%, #312E81 100%)',
     glow: '0 0 36px rgba(34, 211, 238, 0.55)',
     ring: 'rgba(34, 211, 238, 0.35)',
     shortName: { ru: 'Сайт', en: 'Website' },
+  },
+  'custom-ai-image': {
+    orbitPct: 78,
+    speedDeg: 6.4,
+    startAngleDeg: 252,
+    gradient: 'radial-gradient(circle at 30% 30%, #FDE68A, #F472B6 48%, #4C1D95 100%)',
+    glow: '0 0 38px rgba(244, 114, 182, 0.58)',
+    ring: 'rgba(244, 114, 182, 0.42)',
+    shortName: { ru: 'AI-картинка', en: 'AI Image' },
   },
 };
 

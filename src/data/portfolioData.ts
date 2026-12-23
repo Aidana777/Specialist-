@@ -4,7 +4,8 @@ export type ProjectId =
   | 'cheksiz-jewelry'
   | 'custom-ai-skill'
   | 'custom-ai-video'
-  | 'custom-website';
+  | 'custom-website'
+  | 'custom-ai-image';
 
 export interface NavItem {
   id: string;
@@ -228,7 +229,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
     meta: {
       title: 'Айдана Ниязалиева — Вселенная Айданы',
       description:
-        'Оживляю идеи с помощью ИИ. Портфолио Айданы Ниязалиевой: сайты, AI Skills и AI-видео.',
+        'Оживляю идеи с помощью ИИ. Портфолио Айданы Ниязалиевой: сайты, AI Skills, картинки, сценарии и AI-видео.',
     },
     header: {
       brand: 'AIDANA',
@@ -533,6 +534,59 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             },
           ],
         },
+        {
+          id: 'custom-ai-image',
+          featured: true,
+          title: 'Собственная AI-картинка',
+          category: 'AI-арт · Промпты',
+          role: 'AI-специалист · Prompt Architect',
+          status: 'Концепт-арт · 4:3',
+          brief: {
+            task: 'Атмосферный арт со сферой и горами.',
+            tool: 'Claude / ChatGPT.',
+            result: 'Готовая иллюстрация 4:3 без текста и артефактов.',
+          },
+          shortDescription:
+            'Атмосферная иллюстрация со сферой и горным озером. Сценарий и визуал собрала с помощью ИИ.',
+          fullDescription:
+            'Демонстрационная AI-иллюстрация в космической эстетике сайта: прозрачная сфера с горным озером Кыргызстана и северным сиянием над тёмной водой. Отработаны композиция, свет, цветовая палитра и чистота деталей без лишнего текста.',
+          problem:
+            'Создать выразительную иллюстрацию в единой фиолетово-голубой палитре без рамок, водяных знаков и случайного текста.',
+          architecture:
+            'Формулировка задачи (объект, свет, палитра, ракурс, ограничения), генерация вариантов и отбор финального кадра 4:3.',
+          contribution:
+            'Идея, настройка света и палитры, проверка деталей и отбор итогового изображения.',
+          constraints:
+            'Показана как иллюстрация-пример AI-генерации для портфолио.',
+          verifiableOutcome:
+            'Чистое изображение 4:3 без артефактов, встроенное прямо в карточку и окно проекта.',
+          tools: ['Claude / ChatGPT'],
+          imageSrc: '/src/assets/images/ai_image_showcase_1798023080827.jpg',
+          imageAlt:
+            'AI-иллюстрация: прозрачная сфера с горным озером Кыргызстана и северным сиянием над ночной водой',
+          workBreakdown: [
+            {
+              step: '01',
+              title: 'Идея и композиция',
+              detail: 'Прозрачная сфера над зеркальной водой с горным пейзажем внутри.',
+            },
+            {
+              step: '02',
+              title: 'Описание и свет',
+              detail: 'Точный запрос в Claude / ChatGPT: сумерки, фиолетово-голубое сияние и отражение.',
+            },
+            {
+              step: '03',
+              title: 'Генерация и сравнение',
+              detail: 'Создание визуальных вариантов с помощью ИИ.',
+            },
+            {
+              step: '04',
+              title: 'Контроль качества',
+              detail: 'Отбор кадра 4:3 без искажений, водяных знаков и лишнего текста.',
+            },
+          ],
+        },
       ],
     },
     training: {
@@ -543,7 +597,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
         { index: '01', title: 'Промпты' },
         { index: '02', title: 'Анализ документов' },
         { index: '03', title: 'AI Skills', linkedProjectId: 'custom-ai-skill' },
-        { index: '04', title: 'Изображения и видео', linkedProjectId: 'custom-ai-video' },
+        { index: '04', title: 'Картинки, видео и сценарии', linkedProjectId: 'custom-ai-video' },
         { index: '05', title: 'Вайбкодинг', linkedProjectId: 'custom-website' },
       ],
     },
@@ -570,6 +624,11 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           id: 'digital-content',
           title: 'Видео',
           description: 'Короткий ролик с озвучкой.',
+        },
+        {
+          id: 'images-scripts',
+          title: 'Картинки и сценарии',
+          description: 'Создаю изображения и сценарии с помощью ИИ.',
         },
       ],
     },
@@ -626,6 +685,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           items: [
             'Постановка задач ИИ',
             'AI Skills',
+            'Создание картинок с помощью ИИ',
+            'Создание сценариев с помощью ИИ',
             'AI-аудит документов',
             'Deep Research',
             'Подготовка отчётов',
@@ -790,7 +851,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
     meta: {
       title: "Aidana Niyazalieva — Aidana's Universe",
       description:
-        "Bringing ideas to life with AI. Portfolio of Aidana Niyazalieva: websites, AI Skills, and AI video.",
+        "Bringing ideas to life with AI. Portfolio of Aidana Niyazalieva: websites, AI Skills, images, scripts, and AI video.",
     },
     header: {
       brand: 'AIDANA',
@@ -1095,6 +1156,59 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
             },
           ],
         },
+        {
+          id: 'custom-ai-image',
+          featured: true,
+          title: 'Custom AI Image',
+          category: 'AI Art · Prompts',
+          role: 'AI Specialist · Prompt Architect',
+          status: 'Concept Art · 4:3',
+          brief: {
+            task: 'Atmospheric artwork with a sphere and mountains.',
+            tool: 'Claude / ChatGPT.',
+            result: 'Clean 4:3 artwork with no text or artifacts.',
+          },
+          shortDescription:
+            'Atmospheric artwork with a crystal sphere and mountain lake. Concept and visual crafted with AI.',
+          fullDescription:
+            'Showcase AI illustration matching the cosmic portfolio aesthetic: a translucent sphere holding a glowing mountain lake of Kyrgyzstan and northern lights over dark water. Focused on composition, lighting, palette, and clean edges.',
+          problem:
+            'Generate an expressive illustration in a unified violet-cyan palette with no frames, watermarks, or garbled text.',
+          architecture:
+            'Clear task framing (subject, lighting, palette, framing, constraints), variation passes, and final 4:3 selection.',
+          contribution:
+            'Concept, light and palette direction, detail review, and final curation.',
+          constraints:
+            'Presented as a portfolio showcase of AI image generation.',
+          verifiableOutcome:
+            'Clean 4:3 artwork with zero text artifacts, displayed directly inside the card and modal.',
+          tools: ['Claude / ChatGPT'],
+          imageSrc: '/src/assets/images/ai_image_showcase_1798023080827.jpg',
+          imageAlt:
+            'AI-generated artwork of a crystal sphere holding a mountain lake of Kyrgyzstan beneath violet and cyan aurora lights',
+          workBreakdown: [
+            {
+              step: '01',
+              title: 'Concept & framing',
+              detail: 'Translucent crystal sphere floating over mirror-like twilight water.',
+            },
+            {
+              step: '02',
+              title: 'Direction & lighting',
+              detail: 'Refined visual brief in Claude / ChatGPT for aurora glow and reflections.',
+            },
+            {
+              step: '03',
+              title: 'Generation passes',
+              detail: 'Creating visual variations with generative AI.',
+            },
+            {
+              step: '04',
+              title: 'Quality check',
+              detail: 'Selected the final 4:3 frame free of distortions, watermarks, or stray text.',
+            },
+          ],
+        },
       ],
     },
     training: {
@@ -1105,7 +1219,7 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
         { index: '01', title: 'Prompts' },
         { index: '02', title: 'Document Analysis' },
         { index: '03', title: 'AI Skills', linkedProjectId: 'custom-ai-skill' },
-        { index: '04', title: 'Images & Video', linkedProjectId: 'custom-ai-video' },
+        { index: '04', title: 'Images, Video & Scripts', linkedProjectId: 'custom-ai-video' },
         { index: '05', title: 'Vibe Coding', linkedProjectId: 'custom-website' },
       ],
     },
@@ -1132,6 +1246,11 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           id: 'digital-content',
           title: 'Video',
           description: 'A short reel with voiceover.',
+        },
+        {
+          id: 'images-scripts',
+          title: 'Images & Scripts',
+          description: 'Creating images and scripts with AI.',
         },
       ],
     },
@@ -1189,6 +1308,8 @@ export const PORTFOLIO_CONTENT: Record<Language, PortfolioLocaleContent> = {
           items: [
             'AI task framing',
             'AI Skills',
+            'Creating images with AI',
+            'Writing scripts with AI',
             'AI document audit',
             'Deep Research',
             'Report preparation',
